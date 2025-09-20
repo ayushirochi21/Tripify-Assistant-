@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Guide - Tripify-AI</title>
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+    
+    <meta name="description" content="Discover India's rich cultural heritage with Tripify-AI's comprehensive guide to festivals, traditions, cuisine, and etiquette.">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="material-icons">explore</span>
+                Tripify-AI
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="trip-planner.html" class="nav-link">Trip Planner</a></li>
+                <li><a href="voice-assistant.html" class="nav-link">Voice Assistant</a></li>
+                <li><a href="cultural-guide.html" class="nav-link active">Cultural Guide</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">
+                    <span class="material-icons" style="font-size: 4rem; vertical-align: middle; margin-right: 16px;">temple_hindu</span>
+                    Cultural Guide
+                </h1>
+                <p class="page-subtitle">Discover India's rich cultural heritage, traditions, festivals, and etiquette</p>
+            </div>
+        </section>
+
+        <!-- Cultural Categories -->
+        <section class="container">
+            <div class="grid grid-4">
+                <div class="card" style="cursor: pointer; transition: var(--transition);" onclick="showCulturalSection('festivals')">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">celebration</span>
+                        <h3 style="margin-bottom: 12px;">🎭 Festivals</h3>
+                        <p style="color: var(--text-secondary);">Explore vibrant celebrations across India</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="cursor: pointer; transition: var(--transition);" onclick="showCulturalSection('cuisine')">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">restaurant</span>
+                        <h3 style="margin-bottom: 12px;">🍛 Cuisine</h3>
+                        <p style="color: var(--text-secondary);">Discover regional flavors and dishes</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="cursor: pointer; transition: var(--transition);" onclick="showCulturalSection('traditions')">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">groups</span>
+                        <h3 style="margin-bottom: 12px;">🕉️ Traditions</h3>
+                        <p style="color: var(--text-secondary);">Learn about customs and practices</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="cursor: pointer; transition: var(--transition);" onclick="showCulturalSection('etiquette')">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">handshake</span>
+                        <h3 style="margin-bottom: 12px;">🙏 Etiquette</h3>
+                        <p style="color: var(--text-secondary);">Understand cultural do's and don'ts</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cultural Content Sections -->
+        <section class="container" style="margin-top: 60px;">
+            <!-- Festivals Section -->
+            <div id="festivals-section" class="cultural-section">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                    🎭 Indian Festivals & Celebrations
+                </h2>
+                
+                <div class="grid grid-2" style="gap: 32px;">
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🪔 Diwali - Festival of Lights</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Celebrated across India in October/November, Diwali symbolizes the victory of light over darkness. 
+                            Homes are decorated with diyas (oil lamps), rangoli patterns, and colorful lights.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Duration: 5 days</li>
+                            <li>Key activities: Lighting lamps, fireworks, sweets exchange</li>
+                            <li>Best places: Varanasi, Jaipur, Amritsar</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🌈 Holi - Festival of Colors</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            The vibrant spring festival celebrated in March where people play with colored powders and water, 
+                            symbolizing the arrival of spring and triumph of good over evil.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Duration: 2 days</li>
+                            <li>Key activities: Color throwing, dancing, feasting</li>
+                            <li>Best places: Mathura, Vrindavan, Rajasthan</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🏺 Durga Puja - Goddess Festival</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Major festival in Bengal celebrating Goddess Durga's victory over evil. Features elaborate pandals, 
+                            cultural programs, and community celebrations.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Duration: 10 days</li>
+                            <li>Key activities: Pandal hopping, cultural shows, feasts</li>
+                            <li>Best places: Kolkata, Assam, Tripura</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🌺 Onam - Harvest Festival</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Kerala's state festival celebrating the harvest season and homecoming of King Mahabali. 
+                            Features flower carpets, boat races, and traditional feast.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Duration: 10 days</li>
+                            <li>Key activities: Pookalam, Sadhya feast, boat races</li>
+                            <li>Best places: Kerala (statewide)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuisine Section -->
+            <div id="cuisine-section" class="cultural-section" style="display: none;">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                    🍛 Regional Cuisines of India
+                </h2>
+                
+                <div class="grid grid-2" style="gap: 32px;">
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🍖 North Indian Cuisine</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Rich, creamy gravies with wheat-based breads. Heavy use of dairy, ghee, and aromatic spices.
+                        </p>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Must-try dishes:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Butter Chicken & Naan</li>
+                                <li>Dal Makhani & Roti</li>
+                                <li>Rajma Chawal</li>
+                                <li>Chole Bhature</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🥥 South Indian Cuisine</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Rice-based meals with coconut, curry leaves, and fermented foods. Light, healthy, and flavorful.
+                        </p>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Must-try dishes:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Dosa & Sambar</li>
+                                <li>Idli & Chutney</li>
+                                <li>Fish Curry & Rice</li>
+                                <li>Rasam & Vada</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🌶️ Street Food Culture</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            India's vibrant street food scene offers quick, flavorful snacks available throughout the day.
+                        </p>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Popular street foods:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Pani Puri / Gol Gappa</li>
+                                <li>Vada Pav (Mumbai)</li>
+                                <li>Kachori (Rajasthan)</li>
+                                <li>Momos (North East)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🍰 Sweets & Desserts</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Indian sweets are integral to celebrations, made with milk, sugar, and various flavors.
+                        </p>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Famous sweets:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Gulab Jamun</li>
+                                <li>Rasgulla (Bengal)</li>
+                                <li>Jalebi</li>
+                                <li>Kulfi (Indian Ice Cream)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traditions Section -->
+            <div id="traditions-section" class="cultural-section" style="display: none;">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                    🕉️ Indian Traditions & Customs
+                </h2>
+                
+                <div class="grid grid-2" style="gap: 32px;">
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🙏 Greeting Customs</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            "Namaste" is the traditional Indian greeting, performed by joining palms and bowing slightly.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Namaste: Universal greeting</li>
+                            <li>Adab: Muslim greeting</li>
+                            <li>Sat Sri Akal: Sikh greeting</li>
+                            <li>Touching feet: Respect for elders</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">👰 Wedding Traditions</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Indian weddings are elaborate affairs with multiple ceremonies spanning several days.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Mehendi: Henna ceremony</li>
+                            <li>Sangam: Musical celebration</li>
+                            <li>Saat Phere: Seven vows</li>
+                            <li>Regional variations across states</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🏠 Family Values</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Joint family system with strong emphasis on respect for elders and family unity.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Respect for elders (Guru-Shishya)</li>
+                            <li>Joint family living</li>
+                            <li>Arranged marriages common</li>
+                            <li>Strong community bonds</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🎨 Art & Crafts</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
+                            Rich tradition of handicrafts passed down through generations.
+                        </p>
+                        <ul style="color: var(--text-secondary); margin-left: 20px;">
+                            <li>Rangoli: Floor art patterns</li>
+                            <li>Madhubani: Bihar paintings</li>
+                            <li>Warli: Tribal art from Maharashtra</li>
+                            <li>Pottery, weaving, metalwork</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Etiquette Section -->
+            <div id="etiquette-section" class="cultural-section" style="display: none;">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                    🙏 Cultural Etiquette & Guidelines
+                </h2>
+                
+                <div class="grid grid-2" style="gap: 32px;">
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🕌 Religious Sites</h3>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Do's:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Remove shoes before entering</li>
+                                <li>Dress modestly (cover shoulders/legs)</li>
+                                <li>Maintain silence and respect</li>
+                                <li>Follow photography rules</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Don'ts:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Don't wear leather items in temples</li>
+                                <li>Don't point feet toward deities</li>
+                                <li>Don't eat non-vegetarian near temples</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🍽️ Dining Etiquette</h3>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Traditional practices:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Wash hands before and after meals</li>
+                                <li>Eat with right hand only</li>
+                                <li>Don't waste food</li>
+                                <li>Accept offered food graciously</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Guest hospitality:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>"Atithi Devo Bhava" - Guest is God</li>
+                                <li>Always offer food/tea to guests</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">👕 Dress Code</h3>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">General guidelines:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Modest clothing in rural areas</li>
+                                <li>Cover shoulders and knees</li>
+                                <li>Remove shoes when entering homes</li>
+                                <li>Avoid tight/revealing clothes</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Special occasions:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Traditional wear appreciated at festivals</li>
+                                <li>White clothes avoided at celebrations</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="color: var(--primary-color); margin-bottom: 16px;">🤝 Social Interactions</h3>
+                        <div style="margin-bottom: 16px;">
+                            <strong style="color: var(--text-primary);">Communication:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Use titles like "ji" for respect</li>
+                                <li>Avoid direct "no" - use polite alternatives</li>
+                                <li>Head gestures have different meanings</li>
+                                <li>Personal space may be closer than Western norms</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Gestures to avoid:</strong>
+                            <ul style="color: var(--text-secondary); margin-left: 20px; margin-top: 8px;">
+                                <li>Pointing with index finger</li>
+                                <li>Showing sole of feet</li>
+                                <li>Public displays of affection</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cultural Calendar -->
+        <section class="container" style="margin-top: 80px;">
+            <div class="card">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 32px; text-align: center; color: var(--text-primary);">
+                    📅 Cultural Calendar - Major Festivals by Month
+                </h2>
+                
+                <div class="grid grid-3" style="gap: 20px;">
+                    <div style="padding: 16px; border-left: 4px solid var(--primary-color); background: rgba(255, 107, 53, 0.05);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 8px;">January - March</h4>
+                        <ul style="color: var(--text-secondary); line-height: 1.8;">
+                            <li>Makar Sankranti (Jan)</li>
+                            <li>Republic Day (Jan 26)</li>
+                            <li>Maha Shivratri (Feb/Mar)</li>
+                            <li>Holi (March)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="padding: 16px; border-left: 4px solid var(--primary-color); background: rgba(255, 107, 53, 0.05);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 8px;">April - June</h4>
+                        <ul style="color: var(--text-secondary); line-height: 1.8;">
+                            <li>Ram Navami (Apr)</li>
+                            <li>Baisakhi (Apr)</li>
+                            <li>Buddha Purnima (May)</li>
+                            <li>Rath Yatra (Jun/Jul)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="padding: 16px; border-left: 4px solid var(--primary-color); background: rgba(255, 107, 53, 0.05);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 8px;">July - September</h4>
+                        <ul style="color: var(--text-secondary); line-height: 1.8;">
+                            <li>Independence Day (Aug 15)</li>
+                            <li>Raksha Bandhan (Aug)</li>
+                            <li>Janmashtami (Aug/Sep)</li>
+                            <li>Ganesh Chaturthi (Sep)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="padding: 16px; border-left: 4px solid var(--primary-color); background: rgba(255, 107, 53, 0.05);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 8px;">October - December</h4>
+                        <ul style="color: var(--text-secondary); line-height: 1.8;">
+                            <li>Durga Puja (Oct)</li>
+                            <li>Diwali (Oct/Nov)</li>
+                            <li>Guru Nanak Jayanti (Nov)</li>
+                            <li>Christmas (Dec 25)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Tripify-AI</h3>
+                    <p>Your intelligent offline travel companion for exploring incredible Bharat.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Cultural Topics</h3>
+                    <ul>
+                        <li>Indian Festivals</li>
+                        <li>Regional Cuisines</li>
+                        <li>Traditional Customs</li>
+                        <li>Cultural Etiquette</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="trip-planner.html">Trip Planner</a></li>
+                        <li><a href="voice-assistant.html">Voice Assistant</a></li>
+                        <li><a href="about.html">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li>Festival Calendar</li>
+                        <li>Travel Etiquette</li>
+                        <li>Cultural Tips</li>
+                        <li>Local Customs</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Tripify-AI. Made with ❤️ for incredible Bharat.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/js/main.js"></script>
+    <script>
+        function showCulturalSection(section) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.cultural-section');
+            sections.forEach(s => s.style.display = 'none');
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Scroll to section
+            document.getElementById(section + '-section').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        
+        // Show festivals section by default
+        document.addEventListener('DOMContentLoaded', function() {
+            showCulturalSection('festivals');
+        });
+    </script>
+</body>
+</html>

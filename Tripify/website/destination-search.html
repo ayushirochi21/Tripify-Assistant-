@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripify-AI - Destination Search</title>
+    <link rel="stylesheet" href="assets/fonts/poppins.css">
+    <link href="assets/fonts/material-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/leaflet.css" />
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #f7931e;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --background-light: #f7fafc;
+            --border-radius: 8px;
+            --border-radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .search-section {
+            padding: 60px 0;
+            text-align: center;
+            color: white;
+        }
+
+        .search-box {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 50px;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            outline: none;
+            color: var(--text-primary);
+        }
+
+        .search-btn {
+            background: var(--primary-color);
+            border: none;
+            padding: 16px 20px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #e55a2b;
+            transform: scale(1.05);
+        }
+
+        .quick-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .quick-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .results-section {
+            background: white;
+            min-height: 60vh;
+            margin-top: -40px;
+            border-radius: 20px 20px 0 0;
+            padding: 40px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* News styles */
+        .news-section {
+            margin-top: 30px;
+        }
+
+        .news-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .news-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #ffffff;
+            align-items: flex-start;
+        }
+
+        .news-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            background: #f3f4f6;
+            flex: 0 0 72px;
+            object-fit: cover;
+        }
+
+        .news-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .news-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+
+        .result-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .city-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .city-state {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .result-content {
+            padding: 30px;
+        }
+
+        .safety-meter {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .safety-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .safety-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .safety-score {
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 25px;
+            color: white;
+        }
+
+        .safety-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .safety-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.8s ease;
+            position: relative;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+        }
+
+        .safety-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .safety-text {
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .map-container {
+            height: 400px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 2px solid #e2e8f0;
+        }
+
+        .map-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .attraction-card {
+            background: var(--background-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .attraction-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .city-hero-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .attraction-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .attraction-type {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .rating {
+            color: #fbbf24;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        .weather-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .temp {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <h1 style="font-size: 3rem; margin-bottom: 20px;">🔍 Discover India</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9;">
+                Search any city or destination for safety ratings, attractions, and real-time information
+            </p>
+            
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search for a city or destination in India..." />
+                <button class="search-btn" onclick="performSearch()">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+            
+            <div class="quick-buttons">
+                <button class="quick-btn" onclick="quickSearch('Delhi')">Delhi</button>
+                <button class="quick-btn" onclick="quickSearch('Mumbai')">Mumbai</button>
+                <button class="quick-btn" onclick="quickSearch('Goa')">Goa</button>
+                <button class="quick-btn" onclick="quickSearch('Jaipur')">Jaipur</button>
+                <button class="quick-btn" onclick="quickSearch('Kerala')">Kerala</button>
+                <button class="quick-btn" onclick="quickSearch('Bangalore')">Bangalore</button>
+                <button class="quick-btn" onclick="quickSearch('Chennai')">Chennai</button>
+                <button class="quick-btn" onclick="quickSearch('Kolkata')">Kolkata</button>
+                <button class="quick-btn" onclick="quickSearch('Agra')">Agra</button>
+                <button class="quick-btn" onclick="quickSearch('Udaipur')">Udaipur</button>
+                <button class="quick-btn" onclick="quickSearch('Varanasi')">Varanasi</button>
+                <button class="quick-btn" onclick="quickSearch('Rishikesh')">Rishikesh</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="resultsSection">
+        <div class="container">
+            <div id="searchResults" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="city-name" id="cityName"></div>
+                        <div class="city-state" id="cityState"></div>
+                    </div>
+                    
+                    <div class="result-content">
+                        <div class="weather-info">
+                            <div class="temp" id="temperature"></div>
+                            <div id="condition"></div>
+                        </div>
+                        
+                        <div class="safety-meter">
+                            <div class="safety-header">
+                                <div class="safety-title">
+                                    🛡️ Safety Rating
+                                </div>
+                                <div class="safety-score" id="safetyScore"></div>
+                            </div>
+                            <div class="safety-bar">
+                                <div class="safety-fill" id="safetyFill"></div>
+                            </div>
+                            <div class="safety-text" id="safetyText"></div>
+                        </div>
+                        
+                        <div class="map-container">
+                            <div class="map-header">
+                                🗺️ Interactive Map & Attractions
+                            </div>
+                            <div id="map" style="height: 340px;"></div>
+                        </div>
+                        
+                        <div id="cityImage"></div>
+                        
+                        <h3>🏛️ Top Attractions</h3>
+                        <div class="attractions-grid" id="attractionsGrid"></div>
+
+                        <div class="news-section">
+                            <h3>📰 City News & Alerts</h3>
+                            <p id="newsSubtitle" style="color: var(--text-secondary); margin: 6px 0 12px; font-size: 0.95rem;">Latest headlines about this destination.</p>
+                            <div id="newsList" class="news-list"></div>
+                            <div id="newsError" style="display:none; color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; margin-top: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="noResults" class="hidden" style="text-align: center; padding: 60px 20px;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">🔍</div>
+                <h2>Search for a destination</h2>
+                <p style="color: var(--text-secondary); margin-top: 10px;">
+                    Enter a city name above or click one of the popular destinations
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Destination data with images
+        const destinations = {
+            'Delhi': {
+                name: 'Delhi',
+                state: 'National Capital Territory',
+                safety: { score: 75, text: 'Generally Safe with Precautions' },
+                weather: { temp: '28°C', condition: 'Pleasant' },
+                coordinates: [28.6139, 77.2090],
+                heroImage: 'assets/images/placeholder.svg',
+                attractions: [
+                    { name: 'Red Fort', type: 'Historical', rating: 4.5, desc: 'UNESCO World Heritage Site and symbol of India', coords: [28.6562, 77.2410], image: 'assets/images/placeholder.svg' },
+                    { name: 'India Gate', type: 'Monument', rating: 4.3, desc: 'War memorial and iconic landmark', coords: [28.6129, 77.2295], image: 'assets/images/placeholder.svg' },
+                    { name: 'Lotus Temple', type: 'Religious', rating: 4.6, desc: 'Architectural marvel and place of worship', coords: [28.5535, 77.2588], image: 'assets/images/placeholder.svg' },
+                    { name: 'Qutub Minar', type: 'Historical', rating: 4.4, desc: 'Tallest brick minaret in the world', coords: [28.5245, 77.1855], image: 'assets/images/placeholder.svg' }
+                ]
+            },
+            'Mumbai': {
+                name: 'Mumbai',
+                state: 'Maharashtra',
+                safety: { score: 70, text: 'Generally Safe - Be Cautious at Night' },
+                weather: { temp: '30°C', condition: 'Humid' },
+                coordinates: [19.0760, 72.8777],
+                heroImage: 'assets/images/placeholder.svg',
+                attractions: [
+                    { name: 'Gateway of India', type: 'Monument', rating: 4.2, desc: 'Historic archway overlooking the Arabian Sea', coords: [18.9220, 72.8347], image: 'assets/images/placeholder.svg' },
+                    { name: 'Marine Drive', type: 'Scenic', rating: 4.4, desc: 'Beautiful coastal road known as Queen\'s Necklace', coords: [18.9439, 72.8235], image: 'assets/images/placeholder.svg' },
+                    { name: 'Elephanta Caves', type: 'Historical', rating: 4.3, desc: 'Ancient rock-cut caves with sculptures', coords: [18.9633, 72.9315], image: 'assets/images/placeholder.svg' },
+                    { name: 'Juhu Beach', type: 'Beach', rating: 4.1, desc: 'Popular beach with street food and activities', coords: [19.0990, 72.8265], image: 'assets/images/placeholder.svg' }
+                ]
+            },
+            'Goa': {
+                name: 'Goa',
+                state: 'Goa',
+                safety: { score: 85, text: 'Very Safe for Tourists' },
+                weather: { temp: '32°C', condition: 'Sunny' },
+                coordinates: [15.2993, 74.1240],
+                heroImage: 'assets/images/placeholder.svgphoto-1512343879784-a960bf40e7f2?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Baga Beach', type: 'Beach', rating: 4.3, desc: 'Popular beach with water sports and nightlife', coords: [15.5557, 73.7516], image: 'assets/images/placeholder.svgphoto-1512343879784-a960bf40e7f2?w=400&h=300&fit=crop' },
+                    { name: 'Basilica of Bom Jesus', type: 'Religious', rating: 4.5, desc: 'UNESCO World Heritage Site', coords: [15.5007, 73.9115], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Dudhsagar Falls', type: 'Nature', rating: 4.6, desc: 'Spectacular four-tiered waterfall', coords: [15.3144, 74.3144], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Fort Aguada', type: 'Historical', rating: 4.2, desc: 'Portuguese fort with lighthouse', coords: [15.4909, 73.7732], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Jaipur': {
+                name: 'Jaipur',
+                state: 'Rajasthan',
+                safety: { score: 80, text: 'Safe for Tourists' },
+                weather: { temp: '26°C', condition: 'Pleasant' },
+                coordinates: [26.9124, 75.7873],
+                heroImage: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Hawa Mahal', type: 'Palace', rating: 4.4, desc: 'Iconic palace with intricate lattice work', coords: [26.9239, 75.8267], image: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=400&h=300&fit=crop' },
+                    { name: 'Amber Fort', type: 'Fort', rating: 4.6, desc: 'Majestic fort with stunning architecture', coords: [26.9855, 75.8513], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'City Palace', type: 'Palace', rating: 4.5, desc: 'Royal residence with museums and courtyards', coords: [26.9255, 75.8235], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Jantar Mantar', type: 'Observatory', rating: 4.3, desc: 'Astronomical observation site', coords: [26.9246, 75.8249], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Kerala': {
+                name: 'Kerala',
+                state: 'Kerala',
+                safety: { score: 90, text: 'Very Safe - Excellent for Solo Travelers' },
+                weather: { temp: '29°C', condition: 'Tropical' },
+                coordinates: [10.8505, 76.2711],
+                heroImage: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Alleppey Backwaters', type: 'Nature', rating: 4.7, desc: 'Serene backwaters with houseboat cruises', coords: [9.4981, 76.3388], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Munnar Tea Gardens', type: 'Nature', rating: 4.5, desc: 'Lush tea plantations in the hills', coords: [10.0889, 77.0595], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Periyar Wildlife Sanctuary', type: 'Wildlife', rating: 4.4, desc: 'Rich biodiversity and elephant spotting', coords: [9.4647, 77.2350], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' },
+                    { name: 'Kovalam Beach', type: 'Beach', rating: 4.3, desc: 'Crescent-shaped beach with lighthouse', coords: [8.4004, 76.9784], image: 'assets/images/placeholder.svgphoto-1512343879784-a960bf40e7f2?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Bangalore': {
+                name: 'Bangalore',
+                state: 'Karnataka',
+                safety: { score: 85, text: 'Very Safe - IT Hub with Good Infrastructure' },
+                weather: { temp: '25°C', condition: 'Pleasant' },
+                coordinates: [12.9716, 77.5946],
+                heroImage: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Lalbagh Botanical Garden', type: 'Nature', rating: 4.5, desc: 'Historic botanical garden with diverse flora', coords: [12.9507, 77.5848], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Bangalore Palace', type: 'Palace', rating: 4.3, desc: 'Tudor-style palace with beautiful architecture', coords: [12.9982, 77.5920], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Cubbon Park', type: 'Nature', rating: 4.2, desc: 'Green lung of the city with walking trails', coords: [12.9762, 77.5993], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Tipu Sultan Palace', type: 'Historical', rating: 4.1, desc: 'Summer palace of Tipu Sultan', coords: [12.9591, 77.5740], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Chennai': {
+                name: 'Chennai',
+                state: 'Tamil Nadu',
+                safety: { score: 75, text: 'Generally Safe - Cultural Capital of South India' },
+                weather: { temp: '31°C', condition: 'Hot & Humid' },
+                coordinates: [13.0827, 80.2707],
+                heroImage: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Marina Beach', type: 'Beach', rating: 4.2, desc: 'One of the longest urban beaches in the world', coords: [13.0487, 80.2825], image: 'assets/images/placeholder.svgphoto-1512343879784-a960bf40e7f2?w=400&h=300&fit=crop' },
+                    { name: 'Kapaleeshwarar Temple', type: 'Religious', rating: 4.6, desc: 'Ancient Dravidian architecture temple', coords: [13.0339, 80.2619], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Fort St. George', type: 'Historical', rating: 4.1, desc: 'First British fortress in India', coords: [13.0827, 80.2885], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Government Museum', type: 'Museum', rating: 4.3, desc: 'Rich collection of art and archaeology', coords: [13.0732, 80.2609], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Kolkata': {
+                name: 'Kolkata',
+                state: 'West Bengal',
+                safety: { score: 70, text: 'Generally Safe - Cultural Hub with Rich Heritage' },
+                weather: { temp: '29°C', condition: 'Humid' },
+                coordinates: [22.5726, 88.3639],
+                heroImage: 'assets/images/placeholder.svgphoto-1595658658481-d53d3f999875?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Victoria Memorial', type: 'Monument', rating: 4.5, desc: 'Magnificent marble monument and museum', coords: [22.5448, 88.3426], image: 'assets/images/placeholder.svgphoto-1595658658481-d53d3f999875?w=400&h=300&fit=crop' },
+                    { name: 'Howrah Bridge', type: 'Bridge', rating: 4.3, desc: 'Iconic cantilever bridge over Hooghly River', coords: [22.5958, 88.3468], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Dakshineswar Temple', type: 'Religious', rating: 4.4, desc: 'Famous Kali temple on Ganges bank', coords: [22.6555, 88.3568], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Indian Museum', type: 'Museum', rating: 4.2, desc: 'Oldest and largest museum in India', coords: [22.5579, 88.3510], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Hyderabad': {
+                name: 'Hyderabad',
+                state: 'Telangana',
+                safety: { score: 80, text: 'Safe - Modern IT City with Historic Charm' },
+                weather: { temp: '27°C', condition: 'Pleasant' },
+                coordinates: [17.3850, 78.4867],
+                heroImage: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Charminar', type: 'Monument', rating: 4.4, desc: 'Iconic 16th-century mosque and monument', coords: [17.3616, 78.4747], image: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=400&h=300&fit=crop' },
+                    { name: 'Golconda Fort', type: 'Fort', rating: 4.5, desc: 'Ruined city and fortress with acoustic marvels', coords: [17.3833, 78.4011], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Hussain Sagar Lake', type: 'Nature', rating: 4.2, desc: 'Heart-shaped lake with Buddha statue', coords: [17.4239, 78.4738], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Ramoji Film City', type: 'Entertainment', rating: 4.6, desc: 'World\'s largest film studio complex', coords: [17.2543, 78.6808], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Pune': {
+                name: 'Pune',
+                state: 'Maharashtra',
+                safety: { score: 85, text: 'Very Safe - Educational and Cultural Hub' },
+                weather: { temp: '26°C', condition: 'Pleasant' },
+                coordinates: [18.5204, 73.8567],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Shaniwar Wada', type: 'Historical', rating: 4.3, desc: 'Historic fortification and palace ruins', coords: [18.5196, 73.8553], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Aga Khan Palace', type: 'Historical', rating: 4.4, desc: 'Memorial to Mahatma Gandhi', coords: [18.5089, 73.8959], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Sinhagad Fort', type: 'Fort', rating: 4.5, desc: 'Hill fortress with panoramic views', coords: [18.3664, 73.7557], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Osho Ashram', type: 'Spiritual', rating: 4.2, desc: 'International meditation resort', coords: [18.5362, 73.8980], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Ahmedabad': {
+                name: 'Ahmedabad',
+                state: 'Gujarat',
+                safety: { score: 80, text: 'Safe - Commercial Capital of Gujarat' },
+                weather: { temp: '28°C', condition: 'Dry' },
+                coordinates: [23.0225, 72.5714],
+                heroImage: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Sabarmati Ashram', type: 'Historical', rating: 4.6, desc: 'Gandhi\'s residence and center of freedom struggle', coords: [23.0610, 72.5805], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Akshardham Temple', type: 'Religious', rating: 4.7, desc: 'Magnificent temple complex with cultural exhibitions', coords: [23.0139, 72.6769], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Kankaria Lake', type: 'Nature', rating: 4.2, desc: 'Circular lake with recreational activities', coords: [23.0088, 72.5987], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Jama Masjid', type: 'Religious', rating: 4.3, desc: 'Beautiful Indo-Islamic architecture mosque', coords: [23.0270, 72.5800], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Agra': {
+                name: 'Agra',
+                state: 'Uttar Pradesh',
+                safety: { score: 75, text: 'Generally Safe - Tourist Police Present' },
+                weather: { temp: '27°C', condition: 'Pleasant' },
+                coordinates: [27.1767, 78.0081],
+                heroImage: 'assets/images/placeholder.svgphoto-1564507592333-c60657eea523?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Taj Mahal', type: 'Monument', rating: 4.8, desc: 'UNESCO World Heritage Site and Wonder of the World', coords: [27.1751, 78.0421], image: 'assets/images/placeholder.svgphoto-1564507592333-c60657eea523?w=400&h=300&fit=crop' },
+                    { name: 'Agra Fort', type: 'Fort', rating: 4.5, desc: 'Mughal architectural masterpiece', coords: [27.1795, 78.0211], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Fatehpur Sikri', type: 'Historical', rating: 4.4, desc: 'Abandoned Mughal city with stunning architecture', coords: [27.0945, 77.6619], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Mehtab Bagh', type: 'Garden', rating: 4.2, desc: 'Moonlight garden with Taj Mahal views', coords: [27.1738, 78.0434], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Udaipur': {
+                name: 'Udaipur',
+                state: 'Rajasthan',
+                safety: { score: 85, text: 'Very Safe - City of Lakes' },
+                weather: { temp: '25°C', condition: 'Pleasant' },
+                coordinates: [24.5854, 73.7125],
+                heroImage: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'City Palace', type: 'Palace', rating: 4.6, desc: 'Magnificent palace complex overlooking Lake Pichola', coords: [24.5760, 73.6833], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Lake Pichola', type: 'Nature', rating: 4.5, desc: 'Artificial lake with boat rides and palace views', coords: [24.5760, 73.6833], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Jag Mandir', type: 'Palace', rating: 4.4, desc: 'Island palace on Lake Pichola', coords: [24.5760, 73.6833], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Saheliyon Ki Bari', type: 'Garden', rating: 4.3, desc: 'Garden of maidens with fountains and lotus pools', coords: [24.6006, 73.6833], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Nainital': {
+                name: 'Nainital',
+                state: 'Uttarakhand',
+                safety: { score: 90, text: 'Very Safe - Popular Hill Station' },
+                weather: { temp: '18°C', condition: 'Cool & Pleasant' },
+                coordinates: [29.3803, 79.4636],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Naini Lake', type: 'Nature', rating: 4.6, desc: 'Beautiful pear-shaped lake surrounded by hills', coords: [29.3803, 79.4636], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Snow View Point', type: 'Viewpoint', rating: 4.5, desc: 'Panoramic views of Himalayan peaks', coords: [29.3850, 79.4550], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Naina Devi Temple', type: 'Religious', rating: 4.4, desc: 'Sacred temple dedicated to Goddess Naina Devi', coords: [29.3803, 79.4636], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Mall Road', type: 'Shopping', rating: 4.2, desc: 'Main shopping street with local handicrafts', coords: [29.3803, 79.4636], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Varanasi': {
+                name: 'Varanasi',
+                state: 'Uttar Pradesh',
+                safety: { score: 70, text: 'Generally Safe - Spiritual Capital' },
+                weather: { temp: '29°C', condition: 'Hot' },
+                coordinates: [25.3176, 82.9739],
+                heroImage: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Dashashwamedh Ghat', type: 'Religious', rating: 4.7, desc: 'Main ghat with evening Ganga Aarti ceremony', coords: [25.3119, 83.0128], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Kashi Vishwanath Temple', type: 'Religious', rating: 4.6, desc: 'One of the most sacred Shiva temples', coords: [25.3109, 83.0107], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Sarnath', type: 'Historical', rating: 4.5, desc: 'Buddhist pilgrimage site where Buddha gave first sermon', coords: [25.3816, 83.0283], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Assi Ghat', type: 'Religious', rating: 4.4, desc: 'Popular ghat for sunrise boat rides', coords: [25.2867, 83.0067], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Rishikesh': {
+                name: 'Rishikesh',
+                state: 'Uttarakhand',
+                safety: { score: 85, text: 'Very Safe - Yoga Capital of the World' },
+                weather: { temp: '22°C', condition: 'Pleasant' },
+                coordinates: [30.0869, 78.2676],
+                heroImage: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Laxman Jhula', type: 'Bridge', rating: 4.5, desc: 'Iconic suspension bridge over Ganges', coords: [30.1265, 78.3242], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Ram Jhula', type: 'Bridge', rating: 4.4, desc: 'Another famous suspension bridge', coords: [30.1035, 78.2942], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Triveni Ghat', type: 'Religious', rating: 4.6, desc: 'Sacred confluence with evening aarti', coords: [30.0869, 78.2676], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Beatles Ashram', type: 'Historical', rating: 4.3, desc: 'Where Beatles stayed and composed songs', coords: [30.1265, 78.3242], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Shimla': {
+                name: 'Shimla',
+                state: 'Himachal Pradesh',
+                safety: { score: 90, text: 'Very Safe - Queen of Hill Stations' },
+                weather: { temp: '15°C', condition: 'Cool' },
+                coordinates: [31.1048, 77.1734],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Mall Road', type: 'Shopping', rating: 4.4, desc: 'Main shopping street with colonial architecture', coords: [31.1048, 77.1734], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Ridge', type: 'Viewpoint', rating: 4.5, desc: 'Open space with mountain views and Christ Church', coords: [31.1048, 77.1734], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Jakhu Temple', type: 'Religious', rating: 4.3, desc: 'Hanuman temple at highest peak', coords: [31.1048, 77.1734], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Toy Train', type: 'Transport', rating: 4.6, desc: 'UNESCO World Heritage narrow gauge railway', coords: [31.1048, 77.1734], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Manali': {
+                name: 'Manali',
+                state: 'Himachal Pradesh',
+                safety: { score: 85, text: 'Safe - Adventure Hub in Himalayas' },
+                weather: { temp: '12°C', condition: 'Cold' },
+                coordinates: [32.2396, 77.1887],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Rohtang Pass', type: 'Nature', rating: 4.7, desc: 'High mountain pass with snow activities', coords: [32.3720, 77.2490], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Solang Valley', type: 'Adventure', rating: 4.6, desc: 'Adventure sports and skiing destination', coords: [32.3199, 77.1499], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Hadimba Temple', type: 'Religious', rating: 4.4, desc: 'Ancient wooden temple in cedar forest', coords: [32.2396, 77.1887], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Old Manali', type: 'Cultural', rating: 4.3, desc: 'Hippie culture hub with cafes and shops', coords: [32.2396, 77.1887], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Darjeeling': {
+                name: 'Darjeeling',
+                state: 'West Bengal',
+                safety: { score: 85, text: 'Safe - Queen of Hills' },
+                weather: { temp: '16°C', condition: 'Cool' },
+                coordinates: [27.0360, 88.2627],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Tiger Hill', type: 'Viewpoint', rating: 4.6, desc: 'Sunrise views of Kanchenjunga and Everest', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Darjeeling Himalayan Railway', type: 'Transport', rating: 4.7, desc: 'UNESCO World Heritage toy train', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' },
+                    { name: 'Tea Gardens', type: 'Nature', rating: 4.5, desc: 'Famous tea plantations with guided tours', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Peace Pagoda', type: 'Religious', rating: 4.4, desc: 'Japanese Buddhist temple with city views', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Mysore': {
+                name: 'Mysore',
+                state: 'Karnataka',
+                safety: { score: 85, text: 'Very Safe - Royal Heritage City' },
+                weather: { temp: '24°C', condition: 'Pleasant' },
+                coordinates: [12.2958, 76.6394],
+                heroImage: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Mysore Palace', type: 'Palace', rating: 4.7, desc: 'Magnificent royal palace with intricate architecture', coords: [12.3052, 76.6552], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Chamundi Hills', type: 'Religious', rating: 4.5, desc: 'Sacred hill with Chamundeshwari Temple', coords: [12.2724, 76.6727], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Brindavan Gardens', type: 'Garden', rating: 4.4, desc: 'Musical fountain garden near KRS Dam', coords: [12.4244, 76.5714], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'St. Philomena\'s Church', type: 'Religious', rating: 4.3, desc: 'Neo-Gothic church with twin spires', coords: [12.3161, 76.6394], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Hampi': {
+                name: 'Hampi',
+                state: 'Karnataka',
+                safety: { score: 80, text: 'Safe - UNESCO World Heritage Site' },
+                weather: { temp: '26°C', condition: 'Warm' },
+                coordinates: [15.3350, 76.4600],
+                heroImage: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Virupaksha Temple', type: 'Religious', rating: 4.6, desc: 'Ancient temple dedicated to Lord Shiva', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Vittala Temple', type: 'Historical', rating: 4.7, desc: 'Famous for stone chariot and musical pillars', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Lotus Mahal', type: 'Palace', rating: 4.4, desc: 'Indo-Islamic architecture palace ruins', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Matanga Hill', type: 'Viewpoint', rating: 4.5, desc: 'Highest point with panoramic views of ruins', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Amritsar': {
+                name: 'Amritsar',
+                state: 'Punjab',
+                safety: { score: 80, text: 'Safe - Spiritual and Cultural Hub' },
+                weather: { temp: '25°C', condition: 'Pleasant' },
+                coordinates: [31.6340, 74.8723],
+                heroImage: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Golden Temple', type: 'Religious', rating: 4.8, desc: 'Holiest Sikh shrine with golden dome', coords: [31.6200, 74.8765], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Jallianwala Bagh', type: 'Historical', rating: 4.5, desc: 'Memorial of 1919 massacre', coords: [31.6205, 74.8794], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Wagah Border', type: 'Cultural', rating: 4.4, desc: 'India-Pakistan border ceremony', coords: [31.6044, 74.5736], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Partition Museum', type: 'Museum', rating: 4.3, desc: 'Museum dedicated to 1947 partition', coords: [31.6340, 74.8723], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Jodhpur': {
+                name: 'Jodhpur',
+                state: 'Rajasthan',
+                safety: { score: 80, text: 'Safe - Blue City of Rajasthan' },
+                weather: { temp: '28°C', condition: 'Hot & Dry' },
+                coordinates: [26.2389, 73.0243],
+                heroImage: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Mehrangarh Fort', type: 'Fort', rating: 4.7, desc: 'Magnificent fort with panoramic city views', coords: [26.2970, 73.0184], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Umaid Bhawan Palace', type: 'Palace', rating: 4.5, desc: 'Art Deco palace, part hotel and museum', coords: [26.2389, 73.0243], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Clock Tower Market', type: 'Shopping', rating: 4.2, desc: 'Bustling market around historic clock tower', coords: [26.2970, 73.0184], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Jaswant Thada', type: 'Monument', rating: 4.4, desc: 'White marble memorial with intricate carvings', coords: [26.2970, 73.0184], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Pushkar': {
+                name: 'Pushkar',
+                state: 'Rajasthan',
+                safety: { score: 85, text: 'Very Safe - Sacred Lake City' },
+                weather: { temp: '26°C', condition: 'Pleasant' },
+                coordinates: [26.4899, 74.5511],
+                heroImage: 'assets/images/placeholder.svgphoto-1599661046827-dacde6976549?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Pushkar Lake', type: 'Religious', rating: 4.6, desc: 'Sacred lake surrounded by ghats', coords: [26.4899, 74.5511], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Brahma Temple', type: 'Religious', rating: 4.5, desc: 'One of the few temples dedicated to Lord Brahma', coords: [26.4899, 74.5511], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Camel Fair Ground', type: 'Cultural', rating: 4.4, desc: 'Famous annual camel fair venue', coords: [26.4899, 74.5511], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Savitri Temple', type: 'Religious', rating: 4.3, desc: 'Hilltop temple with panoramic views', coords: [26.4899, 74.5511], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Ooty': {
+                name: 'Ooty',
+                state: 'Tamil Nadu',
+                safety: { score: 90, text: 'Very Safe - Queen of Hill Stations' },
+                weather: { temp: '16°C', condition: 'Cool & Pleasant' },
+                coordinates: [11.4064, 76.6932],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Botanical Gardens', type: 'Nature', rating: 4.5, desc: 'Beautiful gardens with rare plant species', coords: [11.4064, 76.6932], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Ooty Lake', type: 'Nature', rating: 4.3, desc: 'Artificial lake with boating facilities', coords: [11.4064, 76.6932], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Nilgiri Mountain Railway', type: 'Transport', rating: 4.6, desc: 'UNESCO World Heritage toy train', coords: [11.4064, 76.6932], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' },
+                    { name: 'Doddabetta Peak', type: 'Viewpoint', rating: 4.4, desc: 'Highest peak in Nilgiri Hills', coords: [11.4064, 76.6932], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Kodaikanal': {
+                name: 'Kodaikanal',
+                state: 'Tamil Nadu',
+                safety: { score: 90, text: 'Very Safe - Princess of Hill Stations' },
+                weather: { temp: '17°C', condition: 'Cool' },
+                coordinates: [10.2381, 77.4892],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Kodai Lake', type: 'Nature', rating: 4.5, desc: 'Star-shaped artificial lake', coords: [10.2381, 77.4892], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Coaker\'s Walk', type: 'Viewpoint', rating: 4.4, desc: 'Scenic walkway with valley views', coords: [10.2381, 77.4892], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Bryant Park', type: 'Nature', rating: 4.3, desc: 'Botanical garden with colorful flowers', coords: [10.2381, 77.4892], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Pillar Rocks', type: 'Nature', rating: 4.2, desc: 'Three giant rock pillars', coords: [10.2381, 77.4892], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Mount Abu': {
+                name: 'Mount Abu',
+                state: 'Rajasthan',
+                safety: { score: 85, text: 'Safe - Only Hill Station in Rajasthan' },
+                weather: { temp: '20°C', condition: 'Pleasant' },
+                coordinates: [24.5926, 72.7156],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Dilwara Temples', type: 'Religious', rating: 4.7, desc: 'Exquisite marble Jain temples', coords: [24.5926, 72.7156], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Nakki Lake', type: 'Nature', rating: 4.4, desc: 'Sacred lake with boating', coords: [24.5926, 72.7156], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Guru Shikhar', type: 'Viewpoint', rating: 4.3, desc: 'Highest point in Aravalli Range', coords: [24.5926, 72.7156], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Sunset Point', type: 'Viewpoint', rating: 4.5, desc: 'Popular spot for sunset views', coords: [24.5926, 72.7156], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Varanasi': {
+                name: 'Varanasi',
+                state: 'Uttar Pradesh',
+                safety: { score: 70, text: 'Generally Safe - Spiritual Capital' },
+                weather: { temp: '29°C', condition: 'Humid' },
+                coordinates: [25.3176, 82.9739],
+                heroImage: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Kashi Vishwanath Temple', type: 'Religious', rating: 4.7, desc: 'Most sacred Hindu temple dedicated to Lord Shiva', coords: [25.3109, 83.0107], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Dashashwamedh Ghat', type: 'Religious', rating: 4.5, desc: 'Main ghat with evening Ganga Aarti ceremony', coords: [25.3069, 83.0107], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Sarnath', type: 'Historical', rating: 4.4, desc: 'Buddhist pilgrimage site where Buddha gave first sermon', coords: [25.3815, 83.0312], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Banaras Hindu University', type: 'Educational', rating: 4.2, desc: 'One of India\'s largest residential universities', coords: [25.2677, 82.9913], image: 'assets/images/placeholder.svgphoto-1582510003544-4d00b7f74220?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Rishikesh': {
+                name: 'Rishikesh',
+                state: 'Uttarakhand',
+                safety: { score: 90, text: 'Very Safe - Yoga Capital of the World' },
+                weather: { temp: '22°C', condition: 'Pleasant' },
+                coordinates: [30.0869, 78.2676],
+                heroImage: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Laxman Jhula', type: 'Bridge', rating: 4.4, desc: 'Iconic suspension bridge over Ganges', coords: [30.1265, 78.3242], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Ram Jhula', type: 'Bridge', rating: 4.3, desc: 'Another famous suspension bridge', coords: [30.1033, 78.2942], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Triveni Ghat', type: 'Religious', rating: 4.5, desc: 'Sacred bathing ghat with evening aarti', coords: [30.0869, 78.2676], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Beatles Ashram', type: 'Historical', rating: 4.2, desc: 'Abandoned ashram where Beatles stayed', coords: [30.1265, 78.3242], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Shimla': {
+                name: 'Shimla',
+                state: 'Himachal Pradesh',
+                safety: { score: 85, text: 'Very Safe - Queen of Hill Stations' },
+                weather: { temp: '18°C', condition: 'Cool' },
+                coordinates: [31.1048, 77.1734],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Mall Road', type: 'Shopping', rating: 4.3, desc: 'Main shopping street with colonial architecture', coords: [31.1033, 77.1722], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Ridge', type: 'Scenic', rating: 4.4, desc: 'Open space with mountain views and Christ Church', coords: [31.1033, 77.1722], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Jakhu Temple', type: 'Religious', rating: 4.2, desc: 'Hanuman temple at highest point of Shimla', coords: [31.1089, 77.1825], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Kufri', type: 'Hill Station', rating: 4.1, desc: 'Nearby hill station famous for skiing', coords: [31.0975, 77.2644], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Manali': {
+                name: 'Manali',
+                state: 'Himachal Pradesh',
+                safety: { score: 85, text: 'Very Safe - Adventure Hub' },
+                weather: { temp: '15°C', condition: 'Cool' },
+                coordinates: [32.2396, 77.1887],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Rohtang Pass', type: 'Mountain Pass', rating: 4.6, desc: 'High mountain pass with snow activities', coords: [32.3720, 77.2490], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Solang Valley', type: 'Adventure', rating: 4.5, desc: 'Adventure sports and skiing destination', coords: [32.3059, 77.1642], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Hadimba Temple', type: 'Religious', rating: 4.3, desc: 'Ancient cave temple in cedar forest', coords: [32.2396, 77.1887], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Old Manali', type: 'Cultural', rating: 4.2, desc: 'Hippie culture hub with cafes and shops', coords: [32.2548, 77.1734], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Darjeeling': {
+                name: 'Darjeeling',
+                state: 'West Bengal',
+                safety: { score: 85, text: 'Very Safe - Queen of Hills' },
+                weather: { temp: '16°C', condition: 'Cool' },
+                coordinates: [27.0360, 88.2627],
+                heroImage: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Tiger Hill', type: 'Scenic', rating: 4.6, desc: 'Sunrise viewpoint with Kanchenjunga views', coords: [27.0499, 88.2776], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Darjeeling Toy Train', type: 'Heritage', rating: 4.5, desc: 'UNESCO World Heritage narrow gauge railway', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1570168007204-dfb528c6958f?w=400&h=300&fit=crop' },
+                    { name: 'Tea Gardens', type: 'Nature', rating: 4.4, desc: 'Famous tea plantations with guided tours', coords: [27.0360, 88.2627], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'Peace Pagoda', type: 'Religious', rating: 4.2, desc: 'Japanese Buddhist temple with city views', coords: [27.0499, 88.2776], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Mysore': {
+                name: 'Mysore',
+                state: 'Karnataka',
+                safety: { score: 85, text: 'Very Safe - Cultural Heritage City' },
+                weather: { temp: '26°C', condition: 'Pleasant' },
+                coordinates: [12.2958, 76.6394],
+                heroImage: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Mysore Palace', type: 'Palace', rating: 4.7, desc: 'Magnificent royal palace with Indo-Saracenic architecture', coords: [12.3051, 76.6551], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Chamundi Hills', type: 'Religious', rating: 4.4, desc: 'Hill temple dedicated to Goddess Chamundeshwari', coords: [12.2724, 76.6727], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' },
+                    { name: 'Brindavan Gardens', type: 'Garden', rating: 4.3, desc: 'Musical fountain garden near KRS Dam', coords: [12.4244, 76.5693], image: 'assets/images/placeholder.svgphoto-1506905925346-21bda4d32df4?w=400&h=300&fit=crop' },
+                    { name: 'St. Philomena\'s Church', type: 'Religious', rating: 4.2, desc: 'Neo-Gothic church with twin spires', coords: [12.3178, 76.6394], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' }
+                ]
+            },
+            'Hampi': {
+                name: 'Hampi',
+                state: 'Karnataka',
+                safety: { score: 80, text: 'Safe - UNESCO World Heritage Site' },
+                weather: { temp: '28°C', condition: 'Dry' },
+                coordinates: [15.3350, 76.4600],
+                heroImage: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=800&h=400&fit=crop',
+                attractions: [
+                    { name: 'Virupaksha Temple', type: 'Religious', rating: 4.6, desc: 'Ancient temple dedicated to Lord Shiva', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1544735716-392fe2489ffa?w=400&h=300&fit=crop' },
+                    { name: 'Vittala Temple', type: 'Historical', rating: 4.7, desc: 'Famous for stone chariot and musical pillars', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1597149960419-0d900ac2fe65?w=400&h=300&fit=crop' },
+                    { name: 'Elephant Stables', type: 'Historical', rating: 4.3, desc: 'Indo-Islamic architecture elephant quarters', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1578662996442-48f60103fc96?w=400&h=300&fit=crop' },
+                    { name: 'Matanga Hill', type: 'Scenic', rating: 4.4, desc: 'Sunset viewpoint overlooking Hampi ruins', coords: [15.3350, 76.4600], image: 'assets/images/placeholder.svgphoto-1602216056096-3b40cc0c9944?w=400&h=300&fit=crop' }
+                ]
+            }
+        };
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                alert('Please enter a city name');
+                return;
+            }
+            searchCity(query);
+        }
+
+        function quickSearch(city) {
+            document.getElementById('searchInput').value = city;
+            searchCity(city);
+        }
+
+        function searchCity(cityName) {
+            // Try exact match first
+            let city = destinations[cityName];
+            
+            // If not found, try case-insensitive search
+            if (!city) {
+                const cityKey = Object.keys(destinations).find(key => 
+                    key.toLowerCase() === cityName.toLowerCase()
+                );
+                city = cityKey ? destinations[cityKey] : null;
+            }
+            
+            if (!city) {
+                const availableCities = Object.keys(destinations).join(', ');
+                alert(`Sorry, "${cityName}" is not available yet. Available cities: ${availableCities}`);
+                return;
+            }
+
+            // Show results
+            document.getElementById('noResults').classList.add('hidden');
+            document.getElementById('searchResults').classList.remove('hidden');
+
+            // Update city info
+            document.getElementById('cityName').textContent = city.name;
+            document.getElementById('cityState').textContent = city.state;
+            
+            // Update weather
+            document.getElementById('temperature').textContent = city.weather.temp;
+            document.getElementById('condition').textContent = city.weather.condition;
+
+            // Update safety with enhanced highlighting
+            const safetyFill = document.getElementById('safetyFill');
+            const safetyScore = document.getElementById('safetyScore');
+            const safetyColor = city.safety.score >= 80 ? '#10b981' : city.safety.score >= 70 ? '#f59e0b' : '#ef4444';
+            
+            safetyFill.style.width = city.safety.score + '%';
+            safetyFill.style.background = safetyColor;
+            safetyScore.style.background = safetyColor;
+            safetyScore.textContent = city.safety.score + '/100';
+            document.getElementById('safetyText').textContent = city.safety.text;
+
+            // Initialize map
+            initializeMap(city);
+
+            // Add city hero image
+            const cityImageContainer = document.getElementById('cityImage');
+            if (city.heroImage) {
+                cityImageContainer.innerHTML = `
+                    <img src="${city.heroImage}" alt="${city.name}" class="city-hero-image" 
+                         onerror="this.style.display='none'" loading="lazy">
+                `;
+            } else {
+                cityImageContainer.innerHTML = '';
+            }
+
+            // Update attractions with images
+            const attractionsGrid = document.getElementById('attractionsGrid');
+            attractionsGrid.innerHTML = city.attractions.map(attraction => `
+                <div class="attraction-card">
+                    ${attraction.image ? `<img src="${attraction.image}" alt="${attraction.name}" class="attraction-image" onerror="this.style.display='none'" loading="lazy">` : ''}
+                    <div class="attraction-name">${attraction.name}</div>
+                    <div class="attraction-type">${attraction.type}</div>
+                    <div class="rating">${'★'.repeat(Math.floor(attraction.rating))} ${attraction.rating}/5</div>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">${attraction.desc}</p>
+                    <button class="btn" onclick="alert('Added ${attraction.name} to your itinerary! 🎉')">Add to Trip</button>
+                </div>
+            `).join('');
+
+            // Fetch and show city news
+            fetchCityNews(city.name);
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        let currentMap = null;
+
+        function initializeMap(city) {
+            // Clear existing map
+            if (currentMap) {
+                currentMap.remove();
+            }
+
+            // Create new map
+            currentMap = L.map('map').setView(city.coordinates, 11);
+
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(currentMap);
+
+            // Add city center marker
+            const cityIcon = L.divIcon({
+                html: '🏙️',
+                iconSize: [30, 30],
+                className: 'custom-div-icon'
+            });
+
+            L.marker(city.coordinates, { icon: cityIcon })
+                .addTo(currentMap)
+                .bindPopup(`<b>${city.name}</b><br>City Center`)
+                .openPopup();
+
+            // Add attraction markers
+            city.attractions.forEach((attraction, index) => {
+                const attractionIcon = L.divIcon({
+                    html: getAttractionEmoji(attraction.type),
+                    iconSize: [25, 25],
+                    className: 'custom-div-icon'
+                });
+
+                L.marker(attraction.coords, { icon: attractionIcon })
+                    .addTo(currentMap)
+                    .bindPopup(`
+                        <div style="text-align: center;">
+                            <b>${attraction.name}</b><br>
+                            <span style="color: #666;">${attraction.type}</span><br>
+                            <span style="color: #fbbf24;">★ ${attraction.rating}/5</span><br>
+                            <small>${attraction.desc}</small>
+                        </div>
+                    `);
+            });
+
+            // Fit map to show all markers
+            const group = new L.featureGroup([
+                L.marker(city.coordinates),
+                ...city.attractions.map(attraction => L.marker(attraction.coords))
+            ]);
+            currentMap.fitBounds(group.getBounds().pad(0.1));
+        }
+
+        function getAttractionEmoji(type) {
+            const emojiMap = {
+                'Historical': '🏛️',
+                'Monument': '🗿',
+                'Religious': '🕌',
+                'Beach': '🏖️',
+                'Nature': '🌿',
+                'Palace': '🏰',
+                'Fort': '⛩️',
+                'Observatory': '🔭',
+                'Wildlife': '🐘',
+                'Scenic': '🌊',
+                'Museum': '🏛️',
+                'Bridge': '🌉',
+                'Entertainment': '🎬',
+                'Spiritual': '🧘',
+                'Garden': '🌺',
+                'Educational': '🎓',
+                'Shopping': '🛍️',
+                'Hill Station': '⛰️',
+                'Mountain Pass': '🏔️',
+                'Adventure': '🏂',
+                'Cultural': '🎭',
+                'Heritage': '🚂'
+            };
+            return emojiMap[type] || '📍';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show initial state
+            document.getElementById('noResults').classList.remove('hidden');
+            
+            // Add Enter key support
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        });
+
+        // News fetching using Google News RSS via AllOrigins (no API key)
+        async function fetchCityNews(city) {
+            const newsList = document.getElementById('newsList');
+            const newsError = document.getElementById('newsError');
+            const subtitle = document.getElementById('newsSubtitle');
+            newsList.innerHTML = '';
+            newsError.style.display = 'none';
+
+            const query = encodeURIComponent(`${city} India travel OR tourism OR alert OR safety`);
+            const rssUrl = `https://news.google.com/rss/search?q=${query}&hl=en-IN&gl=IN&ceid=IN:en`;
+            const proxied = `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`;
+
+            try {
+                // Loading placeholder
+                newsList.innerHTML = `<div class="news-item"><div class="news-thumb"></div><div><div class="news-title">Loading latest headlines…</div><div class="news-meta">Please wait</div></div></div>`;
+
+                const res = await fetch(proxied, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Failed to load news');
+                const data = await res.json();
+                const xmlText = data.contents;
+
+                const parser = new DOMParser();
+                const xml = parser.parseFromString(xmlText, 'text/xml');
+                const items = Array.from(xml.querySelectorAll('item')).slice(0, 6);
+
+                if (items.length === 0) {
+                    newsList.innerHTML = `<div style="color: var(--text-secondary);">No recent headlines found for ${city}.</div>`;
+                    return;
+                }
+
+                const isAlert = (title) => /alert|warning|advisory|closure|flood|storm|strike|curfew|violence|earthquake|rain|heatwave|covid|outbreak/i.test(title);
+
+                const cards = items.map((item) => {
+                    const title = item.querySelector('title')?.textContent || 'Untitled';
+                    const link = item.querySelector('link')?.textContent || '#';
+                    const pubDate = item.querySelector('pubDate')?.textContent || '';
+                    const source = item.querySelector('source')?.textContent || 'News';
+                    const date = pubDate ? new Date(pubDate).toLocaleString() : '';
+                    const alertBadge = isAlert(title) ? `<span class="badge badge-alert">ALERT</span>` : `<span class="badge badge-info">Update</span>`;
+                    return `
+                        <a class="news-item" href="${link}" target="_blank" rel="noopener">
+                            <img class="news-thumb" src="https://image.thum.io/get/width/300/crop/600/${encodeURIComponent(link)}" onerror="this.style.display='none'" alt="" />
+                            <div>
+                                <div class="news-title">${title}</div>
+                                <div class="news-meta">${alertBadge} &nbsp; ${source} • ${date}</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">Live updates may change rapidly. Verify before travel.</div>
+                            </div>
+                        </a>`;
+                }).join('');
+
+                // Put alerts first
+                const tmp = document.createElement('div');
+                tmp.innerHTML = cards;
+                const children = Array.from(tmp.children);
+                children.sort((a, b) => (a.innerHTML.includes('badge-alert') ? -1 : 1));
+
+                newsList.innerHTML = '';
+                children.forEach(ch => newsList.appendChild(ch));
+                subtitle.textContent = `Latest headlines about ${city}.`;
+            } catch (err) {
+                newsList.innerHTML = '';
+                newsError.style.display = 'block';
+                newsError.textContent = 'Could not load news at the moment. Please check your connection or try again later.';
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="assets/js/tripcart.js"></script>
+    <script>
+        // Auto-perform search if ?q=city is present
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get('q');
+            if (q) {
+                const input = document.getElementById('searchInput');
+                if (input) input.value = q;
+                if (typeof performSearch === 'function') performSearch();
+            }
+        });
+    </script>
+    <script>
+        // Inject Transport Recommendations under results once city is known
+        document.addEventListener('DOMContentLoaded', function(){
+            const resultsRoot = document.getElementById('searchResults');
+            const container = document.querySelector('.result-content');
+            const cityEl = document.getElementById('cityName');
+            if (!resultsRoot) return;
+
+            const ensureBlock = () => {
+                if (!container) return;
+                if (document.getElementById('transportRecs')) return;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = 'transportRecs';
+                card.style.marginTop = '20px';
+                card.innerHTML = `
+                    <h4 style="margin-bottom: 12px; color: var(--primary-color); display:flex; align-items:center; gap:8px;">
+                        <span class="material-icons" style="vertical-align: middle;">directions_transit</span>
+                        Transport Recommendations
+                    </h4>
+                    <div id="transportRecList" style="display:grid; gap:10px;"></div>
+                `;
+                container.appendChild(card);
+            };
+
+            // Hook into performSearch outcome by observing cityName changes
+            const observer = new MutationObserver(() => {
+                ensureBlock();
+                renderTransportRecs(cityEl?.textContent || '');
+            });
+            if (cityEl) observer.observe(cityEl, { childList: true, subtree: true, characterData: true });
+
+            function renderTransportRecs(city){
+                const list = document.getElementById('transportRecList');
+                if (!list) return;
+                list.innerHTML = '';
+                const recs = buildRecs(city);
+                recs.forEach(r => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; border:1px solid #e5e7eb; border-radius:10px; background: #fff;';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:600; color:var(--text-primary);">${r.type} · ${r.title}</div>
+                            <div style="color:var(--text-secondary); font-size:0.9rem;">${r.subtitle}</div>
+                            <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                                <span class="badge" style="background:#eef2ff; color:#4338ca; border:1px solid #e0e7ff;">${r.provider}</span>
+                                <span style="color:var(--primary-color); font-weight:600;">₹${r.price}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a class="btn btn-secondary" href="${r.url}" target="_blank" rel="noopener"><span class="material-icons">open_in_new</span> Open</a>
+                            <button class="btn" data-add-trip='${JSON.stringify(r).replace(/"/g, '&quot;')}'><span class="material-icons">add_shopping_cart</span> Add to Trip</button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+                // Wire buttons
+                list.querySelectorAll('button[data-add-trip]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        try {
+                            const data = JSON.parse(btn.getAttribute('data-add-trip'));
+                            window.TripCart?.add(data);
+                            if (window.tripifyApp) window.tripifyApp.showNotification('Added to your trip', 'info');
+                        } catch(_) {}
+                    });
+                });
+            }
+
+            function buildRecs(city){
+                const c = (city||'').trim() || 'Destination';
+                const qCity = encodeURIComponent(c);
+                // Sample providers; replace with API integrations as needed
+                const train = [
+                    { provider:'IRCTC', url:'https://www.irctc.co.in/nget/train-search', title:`IRCTC search`, price: 0 },
+                    { provider:'RailYatri', url:`https://www.railyatri.in/train-ticket`, title:`RailYatri trains`, price: 0 },
+                    { provider:'MakeMyTrip', url:'https://www.makemytrip.com/railways/', title:`MMT trains`, price: 0 }
+                ];
+                const bus = [
+                    { provider:'redBus', url:'https://www.redbus.in/', title:`redBus buses`, price: 0 },
+                    { provider:'AbhiBus', url:'https://www.abhibus.com/', title:`AbhiBus`, price: 0 }
+                ];
+                const taxi = [
+                    { provider:'Ola', url:'https://book.olacabs.com/', title:`Ola Cabs`, price: 0 },
+                    { provider:'Uber', url:'https://m.uber.com/', title:`Uber`, price: 0 }
+                ];
+
+                const recs = [];
+                train.forEach(p => recs.push({ kind:'transport', type:'Train', city:c, title:`${p.title} to ${c}`, subtitle:`Popular routes to ${c}`, price: 899, provider:p.provider, url:p.url }));
+                bus.forEach(p => recs.push({ kind:'transport', type:'Bus', city:c, title:`${p.title} to ${c}`, subtitle:`AC sleeper/seater options`, price: 699, provider:p.provider, url:p.url }));
+                taxi.forEach(p => recs.push({ kind:'transport', type:'Taxi', city:c, title:`${p.title} in ${c}`, subtitle:`City/airport transfers`, price: 799, provider:p.provider, url:p.url }));
+                return recs;
+            }
+        });
+    </script>
+  </body>
+  </html>

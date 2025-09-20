@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Planner - Tripify-AI</title>
+    
+    <!-- Material Icons -->
+    <link href="assets/fonts/material-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts - Local -->
+    <link rel="stylesheet" href="assets/fonts/inter.css">
+    <link rel="stylesheet" href="assets/fonts/poppins.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+    
+    <meta name="description" content="Plan your perfect trip to India with AI-powered personalized itineraries, budget optimization, and cultural insights.">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="material-icons">explore</span>
+                Tripify-AI
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="trip-planner.html" class="nav-link active">Trip Planner</a></li>
+                <li><a href="voice-assistant.html" class="nav-link">Voice Assistant</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title" data-page="planner">
+                    <span class="material-icons" style="font-size: 4rem; vertical-align: middle; margin-right: 16px;">map</span>
+                    Smart Trip Planner
+                </h1>
+                <p class="page-subtitle">Create personalized itineraries with AI-powered recommendations for your perfect Indian adventure</p>
+            </div>
+        </section>
+
+        <!-- Trip Planning Form -->
+        <section class="container">
+            <div class="grid grid-2" style="gap: 40px;">
+                <!-- Planning Form -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h2 style="font-family: 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0;" data-i18n="planner.plan_journey">
+                            <span class="material-icons" style="vertical-align: middle; margin-right: 8px; color: var(--primary-color);">edit_location</span>
+                            Plan Your Journey
+                        </h2>
+                        <button type="button" id="tpVoiceBtn" class="btn btn-secondary" style="gap:6px; padding:10px 20px; background-color: #1e2430; border-radius: 30px; display: flex; align-items: center; border: none; box-shadow: 0 2px 5px rgba(0,0,0,0.2);" data-i18n="planner.voice_fill">
+                            <span class="material-icons" style="color: #ff6b35;">mic</span>
+                            <span style="color: #ff6b35; margin-left: 5px; font-weight: 500;">Voice Fill</span>
+                        </button>
+                    </div>
+                    
+                    <form id="tripPlannerForm">
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.region">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">place</span>
+                                Preferred Region
+                            </label>
+                            <select class="form-select" name="region" required>
+                                <option value="">Select a region</option>
+                                <option value="north">North India (Delhi, Agra, Rajasthan)</option>
+                                <option value="south">South India (Kerala, Karnataka, Tamil Nadu)</option>
+                                <option value="west">West India (Maharashtra, Goa, Gujarat)</option>
+                                <option value="east">East India (West Bengal, Odisha, Northeast)</option>
+                                <option value="central">Central India (Madhya Pradesh, Chhattisgarh)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.duration">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">schedule</span>
+                                Trip Duration (Days)
+                            </label>
+                            <select class="form-select" name="duration" required>
+                                <option value="">Select duration</option>
+                                <option value="3">3 Days (Weekend Getaway)</option>
+                                <option value="5">5 Days (Short Trip)</option>
+                                <option value="7">7 Days (Week-long Adventure)</option>
+                                <option value="10">10 Days (Extended Journey)</option>
+                                <option value="14">14 Days (Grand Tour)</option>
+                                <option value="21">21 Days (Complete Experience)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.budget">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">account_balance_wallet</span>
+                                Budget Range (Per Person)
+                            </label>
+                            <select class="form-select" name="budget" required>
+                                <option value="">Select budget</option>
+                                <option value="budget">Budget (₹5,000 - ₹15,000)</option>
+                                <option value="medium">Medium (₹15,000 - ₹35,000)</option>
+                                <option value="luxury">Luxury (₹35,000 - ₹75,000)</option>
+                                <option value="premium">Premium (₹75,000+)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.interests">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">interests</span>
+                                Travel Interests (Select multiple)
+                            </label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="heritage" style="margin: 0;">
+                                    <span>🏛️ Heritage & History</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="nature" style="margin: 0;">
+                                    <span>🌿 Nature & Wildlife</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="adventure" style="margin: 0;">
+                                    <span>🏔️ Adventure Sports</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="culture" style="margin: 0;">
+                                    <span>🎭 Culture & Arts</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="food" style="margin: 0;">
+                                    <span>🍛 Food & Cuisine</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="interests" value="spiritual" style="margin: 0;">
+                                    <span>🕉️ Spiritual Journey</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.cultural">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">temple_hindu</span>
+                                Cultural Guide Integration
+                            </label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="cultural_guide" value="festivals" style="margin: 0;">
+                                    <span>🎭 Include Festivals</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="cultural_guide" value="cuisine" style="margin: 0;">
+                                    <span>🍛 Include Cuisine</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="cultural_guide" value="traditions" style="margin: 0;">
+                                    <span>🕉️ Include Traditions</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="cultural_guide" value="etiquette" style="margin: 0;">
+                                    <span>🙏 Include Etiquette</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.accommodation">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">hotel</span>
+                                Accommodation Preference
+                            </label>
+                            <select class="form-select" name="accommodation">
+                                <option value="mixed">Mixed (Hotels + Local Stays)</option>
+                                <option value="hotels">Hotels & Resorts</option>
+                                <option value="heritage">Heritage Properties</option>
+                                <option value="homestay">Homestays & Guesthouses</option>
+                                <option value="luxury">Luxury Properties</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.transport">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">directions_car</span>
+                                Transportation Preference
+                            </label>
+                            <select class="form-select" name="transport">
+                                <option value="mixed">Mixed (Train + Car + Flight)</option>
+                                <option value="train">Primarily Trains</option>
+                                <option value="car">Private Car/Taxi</option>
+                                <option value="flight">Flights + Local Transport</option>
+                                <option value="public">Public Transport</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="planner.special">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">note</span>
+                                Special Requirements or Preferences
+                            </label>
+                            <textarea class="form-textarea" name="special_requirements" data-i18n-placeholder="planner.special.placeholder" placeholder="Any specific requirements, accessibility needs, dietary restrictions, or special interests..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%; font-size: 1.1rem; padding: 16px;" data-i18n="planner.generate">
+                            <span class="material-icons">auto_awesome</span>
+                            Generate My Perfect Itinerary
+                        </button>
+                    </form>
+                    <!-- Transport Recommendations (Planner) -->
+                    <div class="card" style="margin-top: 20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <h3 style="margin:0; color: var(--primary-color); display:flex; align-items:center; gap:8px;">
+                                <span class="material-icons">directions_transit</span>
+                                Transport Recommendations
+                            </h3>
+                            <button id="tpSuggestBtn" class="btn btn-secondary"><span class="material-icons">lightbulb</span> Suggest for my trip</button>
+                        </div>
+                        <div id="tpRecList" style="display:grid; gap:10px;"></div>
+                    </div>
+
+                    <!-- My Trip Add-ons (moved here between Transport and Cultural Guide) -->
+                    <div class="card" style="margin-top:20px;">
+                        <h3 style="margin:0 0 12px; color: var(--primary-color); display:flex; align-items:center; gap:8px;">
+                            <span class="material-icons">playlist_add_check</span>
+                            My Trip Add-ons
+                        </h3>
+                        <div id="tpCartList" style="display:grid; gap:10px;"></div>
+                        <div style="display:flex; gap:8px; margin-top:10px;">
+                            <button id="tpCartClear" class="btn btn-secondary" style="flex:1;"><span class="material-icons">delete</span> Clear</button>
+                            <a href="#itinerarySection" class="btn" style="flex:1;"><span class="material-icons">auto_awesome</span> Use in Itinerary</a>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Quick Trip Ideas -->
+                <div class="card">
+                    <h2 style="font-family: 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 600; margin-bottom: 24px; color: var(--text-primary);">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px; color: var(--primary-color);">lightbulb</span>
+                        Popular Trip Ideas
+                    </h2>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div class="card" style="padding: 20px; cursor: pointer; transition: var(--transition);" onclick="fillQuickTrip('golden-triangle')">
+                            <h3 style="margin-bottom: 8px; color: var(--primary-color);">🏛️ Golden Triangle Classic</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 8px;">7 days • Delhi → Agra → Jaipur</p>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Perfect introduction to India's heritage</p>
+                        </div>
+                        
+                        <div class="card" style="padding: 20px; cursor: pointer; transition: var(--transition);" onclick="fillQuickTrip('kerala-backwaters')">
+                            <h3 style="margin-bottom: 8px; color: var(--primary-color);">🚤 Kerala Backwaters</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 8px;">10 days • Kochi → Munnar → Alleppey</p>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Nature, houseboats, and spice gardens</p>
+                        </div>
+                        
+                        <div class="card" style="padding: 20px; cursor: pointer; transition: var(--transition);" onclick="fillQuickTrip('rajasthan-royal')">
+                            <h3 style="margin-bottom: 8px; color: var(--primary-color);">👑 Rajasthan Royal</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 8px;">14 days • Jaipur → Udaipur → Jaisalmer</p>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Palaces, forts, and desert adventures</p>
+                        </div>
+                        
+                        <div class="card" style="padding: 20px; cursor: pointer; transition: var(--transition);" onclick="fillQuickTrip('himalayan-adventure')">
+                            <h3 style="margin-bottom: 8px; color: var(--primary-color);">🏔️ Himalayan Adventure</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 8px;">12 days • Shimla → Manali → Dharamshala</p>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Mountains, adventure, and spirituality</p>
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+        </section>
+
+        <!-- Generated Itinerary Display -->
+        <section class="container" id="itinerarySection" style="display: none; margin-top: 60px;">
+            <div class="card">
+                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 24px; color: var(--text-primary); text-align: center;">
+                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px; color: var(--primary-color);">celebration</span>
+                    Your Personalized Itinerary
+                </h2>
+                <div id="itineraryContent"></div>
+            </div>
+        </section>
+
+        <!-- Travel Tips -->
+        <section class="container" style="margin-top: 80px;">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                Cultural Guide
+            </h2>
+            <div class="grid grid-3" style="margin-bottom: 40px;">
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">festival</span>
+                        <h3 style="margin-bottom: 12px;">Festivals & Events</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Check if your dates overlap with local festivals like Diwali, Holi, Durga Puja, or Onam. Add relevant cultural experiences to your itinerary.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">restaurant</span>
+                        <h3 style="margin-bottom: 12px;">Cuisine Highlights</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Explore regional dishes—Rajasthani thali, Goan seafood, Kerala sadya, North Indian tandoori. Look for clean, popular local eateries.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">handshake</span>
+                        <h3 style="margin-bottom: 12px;">Etiquette & Customs</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Dress modestly at religious sites, remove footwear when required, ask permission before photographing people, and respect local rituals.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card" style="text-align: center; padding: 24px;">
+                <p style="margin: 0 0 16px; color: var(--text-secondary);">Want deeper cultural insights for your route?</p>
+                <a href="cultural-guide.html" class="btn">
+                    <span class="material-icons">temple_hindu</span>
+                    Open Full Cultural Guide
+                </a>
+            </div>
+        </section>
+
+        <!-- Travel Tips -->
+        <section class="container" style="margin-top: 80px;">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                Essential Travel Tips for India
+            </h2>
+            
+            <div class="grid grid-3">
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">health_and_safety</span>
+                        <h3 style="margin-bottom: 16px;">Health & Safety</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Carry hand sanitizer, drink bottled water, get travel insurance, and keep emergency contacts handy.</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">currency_rupee</span>
+                        <h3 style="margin-bottom: 16px;">Money Matters</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Carry cash for small vendors, use UPI for digital payments, and inform your bank about travel plans.</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="text-align: center;">
+                        <span class="material-icons" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">diversity_3</span>
+                        <h3 style="margin-bottom: 16px;">Cultural Etiquette</h3>
+                        <p style="color: var(--text-secondary); line-height: 1.6;">Dress modestly at religious sites, remove shoes when required, and respect local customs and traditions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Tripify-AI</h3>
+                    <p>Your intelligent offline travel companion for exploring incredible Bharat.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="voice-assistant.html">Voice Assistant</a></li>
+                        <li><a href="cultural-guide.html">Cultural Guide</a></li>
+                        <li><a href="about.html">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Popular Destinations</h3>
+                    <ul>
+                        <li>Golden Triangle</li>
+                        <li>Kerala Backwaters</li>
+                        <li>Rajasthan Heritage</li>
+                        <li>Himalayan Adventures</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li>Help Center</li>
+                        <li>Travel Tips</li>
+                        <li>Contact Us</li>
+                        <li>Feedback</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Tripify-AI. Made with ❤️ for incredible Bharat.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/tripcart.js"></script>
+    <script>
+        // Trip Planner specific functionality
+        document.getElementById('tripPlannerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Auth gate: require login before generating itinerary
+            let user = null;
+            try { user = JSON.parse(localStorage.getItem('tripify_user') || 'null'); } catch (_) { user = null; }
+            if (!user) {
+                window.tripifyApp?.showNotification('Please login to generate a trip plan.', 'error');
+                window.location.href = 'login.html?redirect=trip-planner.html';
+                return;
+            }
+
+        // Planner transport suggestions + trip cart bindings
+        (function initPlannerTransport(){
+            const btn = document.getElementById('tpSuggestBtn');
+            const list = document.getElementById('tpRecList');
+            const cartList = document.getElementById('tpCartList');
+            const clearBtn = document.getElementById('tpCartClear');
+            const form = document.getElementById('tripPlannerForm');
+            if (!form) return;
+
+            function topCitiesForRegion(region){
+                const map = {
+                    north: ['Delhi','Agra','Jaipur'],
+                    south: ['Kochi','Munnar','Chennai'],
+                    west: ['Mumbai','Goa','Udaipur'],
+                    east: ['Kolkata','Bhubaneswar','Darjeeling'],
+                    central: ['Bhopal','Indore']
+                };
+                return map[region] || ['Destination'];
+            }
+
+            function buildRecs(region){
+                const [c1] = topCitiesForRegion(region);
+                return [
+                    { kind:'transport', type:'Train', city:c1, title:`Express to ${c1}`, subtitle:'Sleeper / 3A options · 6-8 hrs', price: 899 },
+                    { kind:'transport', type:'Bus', city:c1, title:`Volvo to ${c1}`, subtitle:'AC Seater/Sleeper · Overnight', price: 699 },
+                    { kind:'transport', type:'Taxi', city:c1, title:`Airport/City transfer`, subtitle:'Private cab · 20 km included', price: 799 }
+                ];
+            }
+
+            function renderRecs(){
+                if (!list) return;
+                list.innerHTML = '';
+                const region = form.region?.value || 'north';
+                const recs = buildRecs(region);
+                recs.forEach(r => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:600; color:var(--text-primary);">${r.type} · ${r.title}</div>
+                            <div style="color:var(--text-secondary); font-size:0.9rem;">${r.subtitle}</div>
+                            <div style="margin-top:4px; color:var(--primary-color); font-weight:600;">₹${r.price}</div>
+                        </div>
+                        <button class="btn" data-add='${JSON.stringify(r).replace(/"/g, '&quot;')}'><span class="material-icons">add_shopping_cart</span> Add to Trip</button>
+                    `;
+                    list.appendChild(row);
+                });
+                list.querySelectorAll('button[data-add]').forEach(b => b.addEventListener('click', () => {
+                    const data = JSON.parse(b.getAttribute('data-add'));
+                    window.TripCart?.add(data);
+                    if (window.tripifyApp) window.tripifyApp.showNotification('Added to your trip', 'info');
+                }));
+            }
+
+            function renderCart(){
+                if (!cartList) return;
+                const items = (window.TripCart && window.TripCart.list()) || [];
+                if (!items.length){ cartList.innerHTML = '<div style="color: var(--text-secondary);">No add-ons yet.</div>'; return; }
+                cartList.innerHTML = '';
+                items.forEach(i => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;';
+                    row.innerHTML = `
+                        <div style="color:var(--text-primary);">${i.type}: ${i.title} — <span style="color:var(--primary-color); font-weight:600;">₹${i.price}</span></div>
+                        <button class="btn btn-secondary" data-remove='${i.id}'><span class="material-icons">remove_circle</span> Remove</button>
+                    `;
+                    cartList.appendChild(row);
+                });
+                cartList.querySelectorAll('button[data-remove]').forEach(b => b.addEventListener('click', () => { window.TripCart?.remove(b.getAttribute('data-remove')); }));
+            }
+
+            if (btn) btn.addEventListener('click', renderRecs);
+            form.region?.addEventListener('change', () => { if (list && list.children.length) renderRecs(); });
+            if (clearBtn) clearBtn.addEventListener('click', () => { window.TripCart?.clear(); });
+            document.addEventListener('tripcart:changed', renderCart);
+            renderCart();
+        })();
+            generateItinerary();
+        });
+
+        // Voice integration for Trip Planner
+        (function initPlannerVoice(){
+            const btn = document.getElementById('tpVoiceBtn');
+            if (!btn) return;
+            const recSupported = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+            if (!recSupported) { btn.style.display = 'none'; return; }
+
+            let rec = null;
+            function getRecognizer(){
+                if (!rec) rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                rec.continuous = false; rec.interimResults = false; rec.lang = window.tripifyApp?.currentLanguage || 'en-IN';
+                return rec;
+            }
+
+            btn.addEventListener('click', () => {
+                const r = getRecognizer();
+                btn.disabled = true; btn.innerHTML = '<span class="material-icons">stop</span> Listening';
+                r.onresult = (ev) => {
+                    const said = ev.results[0][0].transcript;
+                    btn.disabled = false; btn.innerHTML = '<span class="material-icons">mic</span> Voice Fill';
+                    window.tripifyApp?.appendTranscript('user', said);
+                    fillFromSpeech(said);
+                };
+                r.onerror = () => { btn.disabled = false; btn.innerHTML = '<span class="material-icons">mic</span> Voice Fill'; };
+                r.onend = () => { btn.disabled = false; btn.innerHTML = '<span class="material-icons">mic</span> Voice Fill'; };
+                r.start();
+            });
+
+            function fillFromSpeech(text){
+                const form = document.getElementById('tripPlannerForm');
+                const t = text.toLowerCase();
+                
+                // Store the original text in local storage
+                localStorage.setItem('tripify_voice_input', text);
+                
+                // Duration
+                const durMap = [{k:/\b3|तीन|teen\b/,v:'3'},{k:/\b5|पांच|paa(n)ch|paanch\b/,v:'5'},{k:/\b7|सात|saat\b/,v:'7'},{k:/\b10|दस|das\b/,v:'10'},{k:/\b14|चौदह|chaudah\b/,v:'14'},{k:/\b21|इक्कीस|ikkees\b/,v:'21'}];
+                for (const m of durMap){ 
+                    if (m.k.test(t)) { 
+                        form.duration.value = m.v; 
+                        localStorage.setItem('tripify_duration', m.v);
+                        break; 
+                    } 
+                }
+                
+                // Region by keywords
+                if (/(rajasthan|jaipur|udaipur|jaisalmer|north|uttar|उत्तर|राजस्थान)/i.test(text)) {
+                    form.region.value='north';
+                    localStorage.setItem('tripify_region', 'north');
+                }
+                if (/(kerala|kochi|munnar|south|dakshin|दक्षिण|केरल)/i.test(text)) {
+                    form.region.value='south';
+                    localStorage.setItem('tripify_region', 'south');
+                }
+                if (/(goa|mumbai|gujarat|west|पश्चिम)/i.test(text)) {
+                    form.region.value='west';
+                    localStorage.setItem('tripify_region', 'west');
+                }
+                if (/(kolkata|odisha|east|पूर्व|ओडिशा|बंगाल)/i.test(text)) {
+                    form.region.value='east';
+                    localStorage.setItem('tripify_region', 'east');
+                }
+                
+                // Budget
+                if (/(budget|सस्ता|कम खर्च)/i.test(text)) {
+                    form.budget.value='budget';
+                    localStorage.setItem('tripify_budget', 'budget');
+                }
+                if (/(medium|मध्यम)/i.test(text)) {
+                    form.budget.value='medium';
+                    localStorage.setItem('tripify_budget', 'medium');
+                }
+                if (/(luxury|महंगा|लग्जरी)/i.test(text)) {
+                    form.budget.value='luxury';
+                    localStorage.setItem('tripify_budget', 'luxury');
+                }
+                if (/(premium|प्रीमियम)/i.test(text)) {
+                    form.budget.value='premium';
+                    localStorage.setItem('tripify_budget', 'premium');
+                }
+
+                // Save timestamp of last voice input
+                localStorage.setItem('tripify_voice_timestamp', Date.now());
+                
+                window.tripifyApp?.showNotification('Voice details captured and saved. Review fields and generate plan.', 'info');
+            }
+        })();
+
+        function fillQuickTrip(tripType) {
+            const form = document.getElementById('tripPlannerForm');
+            
+            switch(tripType) {
+                case 'golden-triangle':
+                    form.region.value = 'north';
+                    form.duration.value = '7';
+                    form.budget.value = 'medium';
+                    form.accommodation.value = 'hotels';
+                    form.transport.value = 'mixed';
+                    break;
+                case 'kerala-backwaters':
+                    form.region.value = 'south';
+                    form.duration.value = '10';
+                    form.budget.value = 'medium';
+                    form.accommodation.value = 'mixed';
+                    form.transport.value = 'mixed';
+                    break;
+                case 'rajasthan-royal':
+                    form.region.value = 'north';
+                    form.duration.value = '14';
+                    form.budget.value = 'luxury';
+                    form.accommodation.value = 'heritage';
+                    form.transport.value = 'car';
+                    break;
+                case 'himalayan-adventure':
+                    form.region.value = 'north';
+                    form.duration.value = '12';
+                    form.budget.value = 'medium';
+                    form.accommodation.value = 'mixed';
+                    form.transport.value = 'mixed';
+                    break;
+            }
+            
+            // Scroll to form
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateItinerary() {
+            // Auth gate: protect direct calls (e.g., Generate New Plan button)
+            let user = null;
+            try { user = JSON.parse(localStorage.getItem('tripify_user') || 'null'); } catch (_) { user = null; }
+            if (!user) {
+                window.tripifyApp?.showNotification('Please login to generate a trip plan.', 'error');
+                window.location.href = 'login.html?redirect=trip-planner.html';
+                return;
+            }
+            const formData = new FormData(document.getElementById('tripPlannerForm'));
+            const culturalGuideOptions = formData.getAll('cultural_guide');
+            
+            // Pass cultural guide options to the itinerary generator
+            const itinerary = window.tripifyApp.generateItinerary(formData, culturalGuideOptions);
+            
+            displayItinerary(itinerary, culturalGuideOptions);
+            
+            // Show itinerary section
+            document.getElementById('itinerarySection').style.display = 'block';
+            document.getElementById('itinerarySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Prefill from query params (voice intent)
+        (function prefillFromQuery(){
+            const p = new URLSearchParams(window.location.search);
+            const form = document.getElementById('tripPlannerForm');
+            if (p.get('duration')) form.duration.value = p.get('duration');
+            if (p.get('region')) form.region.value = p.get('region');
+            if (p.get('budget')) form.budget.value = p.get('budget');
+            if (p.get('duration') || p.get('region') || p.get('budget')) {
+                form.scrollIntoView({ behavior: 'smooth' });
+                window.tripifyApp?.showNotification('Voice intent applied to Trip Planner.', 'info');
+            }
+        })();
+
+        function displayItinerary(itinerary, culturalGuideOptions = []) {
+            const content = document.getElementById('itineraryContent');
+            
+            let html = `
+                <div style="text-align: center; margin-bottom: 40px; padding: 24px; background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); border-radius: var(--border-radius-lg); color: white;">
+                    <h3 style="font-size: 1.8rem; margin-bottom: 8px;">${itinerary.title}</h3>
+                    <p style="opacity: 0.9;">Destinations: ${itinerary.destinations.join(' → ')}</p>
+                    <p style="opacity: 0.9;">Budget Category: ${itinerary.budget.charAt(0).toUpperCase() + itinerary.budget.slice(1)}</p>
+                </div>
+                
+                <div class="grid grid-2" style="gap: 24px; margin-bottom: 40px;">
+                    <div class="card">
+                        <h4 style="margin-bottom: 16px; color: var(--primary-color);">
+                            <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">schedule</span>
+                            Day-by-Day Itinerary
+                        </h4>
+            `;
+            
+            itinerary.itinerary.forEach(day => {
+                html += `
+                    <div style="margin-bottom: 20px; padding: 16px; border-left: 4px solid var(--primary-color); background: rgba(255, 107, 53, 0.05);">
+                        <h5 style="margin-bottom: 8px; color: var(--text-primary);">Day ${day.day}: ${day.destination}</h5>
+                        <ul style="margin-left: 20px; color: var(--text-secondary);">
+                            ${day.activities.map(activity => `<li>${activity}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="card">
+                        <h4 style="margin-bottom: 16px; color: var(--primary-color);">
+                            <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">info</span>
+                            Trip Highlights
+                        </h4>
+                        <div style="space-y: 12px;">
+                            <p><strong>🏛️ Heritage Sites:</strong> Visit UNESCO World Heritage sites and historical monuments</p>
+                            <p><strong>🍛 Local Cuisine:</strong> Experience authentic regional flavors and street food</p>
+                            <p><strong>🎭 Cultural Events:</strong> Participate in local festivals and cultural activities</p>
+                            <p><strong>🛍️ Shopping:</strong> Explore local markets and handicraft centers</p>
+                            <p><strong>📸 Photography:</strong> Capture stunning landscapes and architectural marvels</p>
+                        </div>
+                        
+                        ${(() => {
+                            try {
+                                const items = (window.TripCart && window.TripCart.list()) || [];
+                                if (!items.length) return '';
+                                return `
+                                <div class="card" id="itAddons" style="margin-top: 24px;">
+                                    <h5 style="margin-bottom: 12px; color: var(--text-primary); display:flex; align-items:center; gap:8px;">
+                                        <span class="material-icons" style="vertical-align: middle;">playlist_add_check</span>
+                                        My Trip Add-ons (Transport)
+                                    </h5>
+                                    <div id="itAddonsList" style="display:grid; gap:8px; color: var(--text-secondary);">
+                                        ${items.map(i => `
+                                            <div style='display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;'>
+                                                <div style='color:var(--text-primary);'>${i.type}: ${i.title} — <span style="color:var(--primary-color); font-weight:600;">₹${i.price}</span></div>
+                                                <button class='btn btn-secondary' data-it-remove='${i.id}'><span class="material-icons">remove_circle</span> Remove</button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div style="display:flex; gap:8px; margin-top:10px;">
+                                        <button id="itAddonsClear" class="btn btn-secondary"><span class="material-icons">delete</span> Clear</button>
+                                    </div>
+                                </div>`;
+                            } catch(_) { return ''; }
+                        })()}
+                        
+                        <!-- Cultural Guide Section -->
+                        ${culturalGuideOptions && culturalGuideOptions.length > 0 ? `
+                        <div style="margin-top: 24px; padding: 16px; background: rgba(255, 107, 53, 0.05); border-radius: var(--border-radius); border-left: 4px solid var(--primary-color);">
+                            <h5 style="margin-bottom: 12px; color: var(--text-primary);">
+                                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">temple_hindu</span>
+                                Cultural Guide
+                            </h5>
+                            <div style="color: var(--text-secondary);">
+                                ${culturalGuideOptions.includes('festivals') ? `
+                                <p style="margin-bottom: 8px;"><strong>🎭 Festivals:</strong> Your trip coincides with local festivals and celebrations. We've included information about cultural events you can experience.</p>` : ''}
+                                
+                                ${culturalGuideOptions.includes('cuisine') ? `
+                                <p style="margin-bottom: 8px;"><strong>🍛 Cuisine:</strong> We've included recommendations for authentic local dishes and dining experiences in each destination.</p>` : ''}
+                                
+                                ${culturalGuideOptions.includes('traditions') ? `
+                                <p style="margin-bottom: 8px;"><strong>🕉️ Traditions:</strong> Learn about local customs, rituals, and traditional practices you'll encounter during your journey.</p>` : ''}
+                                
+                                ${culturalGuideOptions.includes('etiquette') ? `
+                                <p style="margin-bottom: 8px;"><strong>🙏 Etiquette:</strong> Important cultural do's and don'ts to help you navigate social interactions respectfully.</p>` : ''}
+                                
+                                <p style="margin-top: 12px; font-style: italic;">For more detailed cultural information, visit our <a href="cultural-guide.html" style="color: var(--primary-color); text-decoration: underline;">Cultural Guide</a> page.</p>
+                            </div>
+                        </div>` : ''}
+                        
+                        
+                        <div style="margin-top: 24px; padding: 16px; background: var(--background-light); border-radius: var(--border-radius);">
+                            <h5 style="margin-bottom: 12px; color: var(--text-primary);">💡 Pro Tips</h5>
+                            <ul style="margin-left: 20px; color: var(--text-secondary); font-size: 0.9rem;">
+                                <li>Book accommodations in advance during peak season</li>
+                                <li>Carry a mix of cash and cards for payments</li>
+                                <li>Download offline maps for navigation</li>
+                                <li>Pack according to the season and region</li>
+                                <li>Learn basic local phrases for better interaction</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 32px;">
+                    <button class="btn btn-secondary" onclick="window.print()" style="margin-right: 16px;" data-i18n="planner.print">
+                        <span class="material-icons">print</span>
+                        Print Itinerary
+                    </button>
+                    <button class="btn" onclick="generateItinerary()" data-i18n="planner.generate_new">
+                        <span class="material-icons">refresh</span>
+                        Generate New Plan
+                    </button>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+            // Wire itinerary add-ons buttons if present
+            try {
+                const list = content.querySelector('#itAddonsList');
+                if (list) {
+                    list.querySelectorAll('button[data-it-remove]').forEach(b => {
+                        b.addEventListener('click', () => {
+                            window.TripCart?.remove(b.getAttribute('data-it-remove'));
+                            // Re-render itinerary add-ons list
+                            const items = (window.TripCart && window.TripCart.list()) || [];
+                            if (!items.length) {
+                                const box = content.querySelector('#itAddons');
+                                if (box) box.remove();
+                            } else {
+                                list.innerHTML = items.map(i => `
+                                    <div style='display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;'>
+                                        <div style='color:var(--text-primary);'>${i.type}: ${i.title} — <span style="color:var(--primary-color); font-weight:600;">₹${i.price}</span></div>
+                                        <button class='btn btn-secondary' data-it-remove='${i.id}'><span class="material-icons">remove_circle</span> Remove</button>
+                                    </div>
+                                `).join('');
+                                // Rebind after refresh
+                                list.querySelectorAll('button[data-it-remove]').forEach(x => x.addEventListener('click', () => {
+                                    window.TripCart?.remove(x.getAttribute('data-it-remove'));
+                                    // trigger again
+                                    const evt = new Event('it-refresh');
+                                    content.dispatchEvent(evt);
+                                }));
+                            }
+                        });
+                    });
+                    const clr = content.querySelector('#itAddonsClear');
+                    if (clr) clr.addEventListener('click', () => { window.TripCart?.clear(); const box = content.querySelector('#itAddons'); if (box) box.remove(); });
+                }
+            } catch(_) {}
+        }
+    </script>
+</body>
+</html>

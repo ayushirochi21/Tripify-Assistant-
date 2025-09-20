@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  tripify-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app
+      - LOG_LEVEL=info
+      - OFFLINE_MODE=true
+    depends_on:
+      - tripify-db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  tripify-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000/api/v1
+      - REACT_APP_OFFLINE_MODE=true
+    depends_on:
+      - tripify-backend
+    restart: unless-stopped
+
+  tripify-db:
+    image: alpine:latest
+    volumes:
+      - tripify_data:/data
+    command: tail -f /dev/null
+    restart: unless-stopped
+
+volumes:
+  tripify_data:
+    driver: local

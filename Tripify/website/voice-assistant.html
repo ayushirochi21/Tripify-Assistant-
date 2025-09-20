@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant - Tripify-AI</title>
+    
+    <!-- Material Icons -->
+    <link href="assets/fonts/material-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts - Local -->
+    <link rel="stylesheet" href="assets/fonts/inter.css">
+    <link rel="stylesheet" href="assets/fonts/poppins.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+    
+    <meta name="description" content="Experience hands-free travel assistance with Tripify-AI's voice assistant. Hindi and English voice commands for trip planning and navigation.">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="material-icons">explore</span>
+                Tripify-AI
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="trip-planner.html" class="nav-link">Trip Planner</a></li>
+                <li><a href="voice-assistant.html" class="nav-link active">Voice Assistant</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title" data-page="voice">
+                    <span class="material-icons" style="font-size: 4rem; vertical-align: middle; margin-right: 16px;">record_voice_over</span>
+                    Voice Assistant
+                </h1>
+                <p class="page-subtitle">Experience hands-free travel assistance with Hindi and English voice commands</p>
+            </div>
+        </section>
+
+        <!-- Voice Interface -->
+        <section class="container">
+            <div class="card" style="text-align: center; padding: 60px 40px;">
+                <div style="margin-bottom: 40px;">
+                    <button class="voice-button" id="voiceBtn" style="width: 120px; height: 120px; font-size: 3rem;">
+                        <span class="material-icons">mic</span>
+                    </button>
+                </div>
+                
+                <h2 id="voiceStatus" style="font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 16px; color: var(--text-primary);">
+                    Tap the microphone to start
+                </h2>
+                
+                <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto 40px;">
+                    Say commands like "Tell me about Kerala", "Plan a trip to Rajasthan", or "What are the best beaches in Goa?"
+                </p>
+
+                <!-- Language Selection -->
+                <div style="margin-bottom: 40px;">
+                    <h3 style="margin-bottom: 16px; color: var(--text-primary);">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">language</span>
+                        Language Preference
+                    </h3>
+                    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="setLanguage('en-IN')" id="langEnglish">
+                            🇬🇧 English
+                        </button>
+                        <button class="btn btn-secondary" onclick="setLanguage('hi-IN')" id="langHindi">
+                            🇮🇳 हिंदी
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Voice Commands Help -->
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <h3 style="text-align: center; margin-bottom: 24px; color: var(--text-primary);">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">help</span>
+                        Try These Voice Commands
+                    </h3>
+                    
+                    <div class="grid grid-2" style="gap: 24px;">
+                        <div class="card" style="padding: 24px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 16px;">🗺️ Trip Planning</h4>
+                            <ul style="color: var(--text-secondary); line-height: 1.8;">
+                                <li>"Plan a 7-day trip to North India"</li>
+                                <li>"I want to visit Kerala backwaters"</li>
+                                <li>"Show me budget options for Goa"</li>
+                                <li>"Plan a honeymoon trip to Udaipur"</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card" style="padding: 24px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 16px;">🏛️ Destinations</h4>
+                            <ul style="color: var(--text-secondary); line-height: 1.8;">
+                                <li>"Tell me about Rajasthan"</li>
+                                <li>"Best time to visit Kashmir"</li>
+                                <li>"What to see in Hampi"</li>
+                                <li>"Hill stations near Delhi"</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card" style="padding: 24px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 16px;">🎭 Culture & Food</h4>
+                            <ul style="color: var(--text-secondary); line-height: 1.8;">
+                                <li>"Indian festivals in December"</li>
+                                <li>"Traditional food of Punjab"</li>
+                                <li>"Cultural etiquette in temples"</li>
+                                <li>"Best street food in Mumbai"</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card" style="padding: 24px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 16px;">🚂 Travel Tips</h4>
+                            <ul style="color: var(--text-secondary); line-height: 1.8;">
+                                <li>"How to book train tickets"</li>
+                                <li>"Budget travel tips for India"</li>
+                                <li>"Best apps for Indian travel"</li>
+                                <li>"Safety tips for solo travelers"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voice Chat Interface -->
+        <section class="container" style="margin-top: 60px;">
+            <div class="chat-container">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid rgba(255, 107, 53, 0.1);">
+                    <span class="material-icons" style="font-size: 2rem; color: var(--primary-color);">chat</span>
+                    <h3 style="font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 600; color: var(--text-primary); margin: 0;">Voice Conversation</h3>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <strong>Tripify-AI:</strong> Hello! I'm your voice-enabled travel assistant. You can speak to me in English or Hindi. Try saying "Tell me about popular destinations in India" or "मुझे राजस्थान के बारे में बताओ"
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 20px;">
+                    <button class="btn" onclick="startVoiceDemo()" style="flex: 1; max-width: 200px;">
+                        <span class="material-icons">mic</span>
+                        Start Voice Demo
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearChat()" style="flex: 1; max-width: 200px;">
+                        <span class="material-icons">clear</span>
+                        Clear Chat
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="container" style="margin-top: 80px;">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 600; margin-bottom: 40px; text-align: center; color: var(--text-primary);">
+                Voice Assistant Features
+            </h2>
+            
+            <div class="grid grid-3">
+                <div class="feature-card card">
+                    <div class="feature-icon">
+                        <span class="material-icons">translate</span>
+                    </div>
+                    <h3 class="feature-title">Multilingual Support</h3>
+                    <p class="feature-description">Communicate in Hindi and English with natural language processing for better understanding of your travel needs.</p>
+                </div>
+                
+                <div class="feature-card card">
+                    <div class="feature-icon">
+                        <span class="material-icons">offline_bolt</span>
+                    </div>
+                    <h3 class="feature-title">Offline Capability</h3>
+                    <p class="feature-description">Works without internet connection, perfect for remote areas and locations with poor connectivity across India.</p>
+                </div>
+                
+                <div class="feature-card card">
+                    <div class="feature-icon">
+                        <span class="material-icons">smart_toy</span>
+                    </div>
+                    <h3 class="feature-title">AI-Powered Responses</h3>
+                    <p class="feature-description">Get intelligent, contextual responses powered by advanced AI trained specifically on Indian travel and cultural data.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Browser Compatibility -->
+        <section class="container" style="margin-top: 60px;">
+            <div class="card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                    <span class="material-icons" style="font-size: 2rem; color: #d97706;">info</span>
+                    <h3 style="color: #92400e; margin: 0;">Browser Compatibility</h3>
+                </div>
+                <p style="color: #92400e; line-height: 1.6; margin-bottom: 16px;">
+                    For the best voice recognition experience, we recommend using:
+                </p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.5rem;">🌐</span>
+                        <span style="color: #92400e; font-weight: 500;">Google Chrome (Recommended)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.5rem;">🔷</span>
+                        <span style="color: #92400e; font-weight: 500;">Microsoft Edge</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.5rem;">🦊</span>
+                        <span style="color: #92400e; font-weight: 500;">Firefox (Limited)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.5rem;">🍎</span>
+                        <span style="color: #92400e; font-weight: 500;">Safari (iOS/macOS)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Tripify-AI</h3>
+                    <p>Your intelligent offline travel companion for exploring incredible Bharat.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Voice Features</h3>
+                    <ul>
+                        <li>Hindi & English Support</li>
+                        <li>Offline Voice Recognition</li>
+                        <li>Natural Language Processing</li>
+                        <li>Travel-Specific Commands</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="trip-planner.html">Trip Planner</a></li>
+                        <li><a href="cultural-guide.html">Cultural Guide</a></li>
+                        <li><a href="about.html">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li>Voice Commands Help</li>
+                        <li>Browser Compatibility</li>
+                        <li>Troubleshooting</li>
+                        <li>Contact Support</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Tripify-AI. Made with ❤️ for incredible Bharat.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        let currentLanguage = 'en-IN';
+        
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update button styles
+            document.getElementById('langEnglish').className = lang === 'en-IN' ? 'btn' : 'btn btn-secondary';
+            document.getElementById('langHindi').className = lang === 'hi-IN' ? 'btn' : 'btn btn-secondary';
+            
+            // Update recognition language if available
+            if (window.tripifyApp && window.tripifyApp.recognition) {
+                window.tripifyApp.recognition.lang = lang;
+            }
+            
+            // Show confirmation
+            const langName = lang === 'en-IN' ? 'English' : 'हिंदी';
+            window.tripifyApp.showNotification(`Language set to ${langName}`, 'info');
+        }
+        
+        function startVoiceDemo() {
+            const demoMessages = [
+                "Voice assistant demo started! Here are some things you can try:",
+                "🗣️ Say 'Tell me about Kerala' for destination information",
+                "🗣️ Say 'Plan a trip to Rajasthan' for trip planning",
+                "🗣️ Say 'What festivals are celebrated in India' for cultural info",
+                "🗣️ Say 'Budget travel tips' for money-saving advice",
+                "You can also switch to Hindi and say 'मुझे गोवा के बारे में बताओ' or 'राजस्थान की यात्रा की योजना बनाओ'"
+            ];
+            
+            demoMessages.forEach((message, index) => {
+                setTimeout(() => {
+                    window.tripifyApp.addMessage(message, 'ai');
+                    if (index === 0) {
+                        window.tripifyApp.speak("Voice assistant demo started! Try speaking some travel-related questions.");
+                    }
+                }, index * 1000);
+            });
+        }
+        
+        function clearChat() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message ai-message">
+                    <strong>Tripify-AI:</strong> Hello! I'm your voice-enabled travel assistant. You can speak to me in English or Hindi. Try saying "Tell me about popular destinations in India" or "मुझे राजस्थान के बारे में बताओ"
+                </div>
+            `;
+        }
+        
+        // Initialize language selection
+        document.addEventListener('DOMContentLoaded', function() {
+            setLanguage('en-IN');
+        });
+    </script>
+</body>
+</html>

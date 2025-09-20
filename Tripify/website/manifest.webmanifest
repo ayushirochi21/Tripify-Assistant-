@@ -1,0 +1,18 @@
+{
+  "name": "Tripify-AI",
+  "short_name": "Tripify",
+  "description": "Your intelligent offline travel companion for Bharat.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FF6B35",
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripify-AI Maps - Offline Navigation</title>
+    <meta name="theme-color" content="#FF6B35">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <!-- Material Icons - Local -->
+    <link href="assets/fonts/material-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts - Local -->
+    <link rel="stylesheet" href="assets/fonts/inter.css">
+    <link rel="stylesheet" href="assets/fonts/poppins.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+
+    <!-- Leaflet CSS - Local -->
+    <link rel="stylesheet" href="assets/css/leaflet.css">
+
+    <style>
+        /* Page-specific styles */
+        #map {
+            width: 100%;
+            height: calc(100vh - 220px);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 107, 53, 0.1);
+        }
+        .map-toolbar {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .leaflet-control-geolocate {
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .results-list {
+            background: var(--background-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 107, 53, 0.1);
+            margin-top: 10px;
+            max-height: 260px;
+            overflow: auto;
+        }
+        .results-list .item {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            cursor: pointer;
+        }
+        .results-list .item:hover { background: rgba(255, 107, 53, 0.06); }
+        .badge { font-size: 0.85rem; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="material-icons">explore</span>
+                Tripify-AI
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="trip-planner.html" class="nav-link">Trip Planner</a></li>
+                <li><a href="voice-assistant.html" class="nav-link">Voice Assistant</a></li>
+                <li><a href="destination-search.html" class="nav-link">Search</a></li>
+                <li><a href="map.html" class="nav-link active">Maps</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">Offline Maps & Navigation</h1>
+                <p class="page-subtitle">Search places, get routes, and use cached map tiles when offline</p>
+            </div>
+        </section>
+
+        <section class="container" style="margin-bottom: 24px;">
+            <div class="card">
+                <div class="map-toolbar" style="grid-template-columns: 1fr auto auto auto auto;">
+                    <input id="searchInput" class="form-input" placeholder="Search a place (e.g., India Gate, Jaipur)"/>
+                    <button id="searchBtn" class="btn"><span class="material-icons">search</span> Search</button>
+                    <button id="navStartBtn" class="btn" disabled><span class="material-icons">play_arrow</span> Start</button>
+                    <button id="navStopBtn" class="btn btn-secondary" disabled><span class="material-icons">stop</span> Stop</button>
+                    <button id="navMuteBtn" class="btn btn-secondary"><span class="material-icons">volume_up</span> Voice</button>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <button id="recenterBtn" class="btn btn-secondary"><span class="material-icons">my_location</span> Recenter</button>
+                    <button id="prefetchBtn" class="btn btn-secondary"><span class="material-icons">download</span> Prefetch Area</button>
+                </div>
+                <div id="results" class="results-list" style="display:none;"></div>
+                <div id="map"></div>
+                <div style="margin-top: 12px; color: var(--text-secondary);">
+                    <span class="badge">Tip: Pan/zoom around the area you need. Tiles get cached for offline use automatically. Use "Prefetch Area" to fetch multiple zoom levels.</span>
+                </div>
+                
+                <!-- Image Classification (Gemini) -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin: 0 0 12px; display:flex; align-items:center; gap:8px;">
+                        <span class="material-icons" style="color: var(--primary-color);">image_search</span>
+                        Image Classification (AI)
+                    </h3>
+                    <div style="display:grid; gap:12px;">
+                        <div style="display:grid; gap:8px; grid-template-columns: 1fr auto auto; align-items: end;">
+                            <input id="imgClassInput" type="file" accept="image/*" capture="environment" class="form-input" />
+                            <button id="imgCamBtn" class="btn btn-secondary"><span class="material-icons">photo_camera</span> Use Camera</button>
+                            <button id="imgClassBtn" class="btn"><span class="material-icons">auto_awesome</span> Classify</button>
+                        </div>
+                        <div id="imgClassPreview" style="min-height: 40px; color: var(--text-secondary);"></div>
+                        <!-- Inline camera panel -->
+                        <div id="imgCamWrap" class="card" style="display:none; background:#0b1220; border:1px solid rgba(255,255,255,0.08);">
+                            <div style="display:grid; gap:10px;">
+                                <video id="imgCamVideo" autoplay playsinline style="width:100%; max-height:280px; background:#111; border-radius:12px;"></video>
+                                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                    <button id="imgCamCapture" class="btn"><span class="material-icons">camera</span> Capture</button>
+                                    <button id="imgCamClose" class="btn btn-secondary"><span class="material-icons">close</span> Close</button>
+                                </div>
+                            </div>
+                        </div>
+                        <textarea id="imgClassPrompt" class="form-textarea" rows="2" placeholder="Optional: add a prompt, e.g., 'Identify this monument and share 3 tourist tips'" ></textarea>
+                        <div id="imgClassResult" style="margin-top: 4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Tripify-AI</h3>
+                    <p>Offline-capable maps powered by OpenStreetMap tiles. Search needs connectivity, but cached areas work offline.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li>Place Search</li>
+                        <li>Current Location</li>
+                        <li>Route Preview</li>
+                        <li>Offline Tile Cache</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li>Help Center</li>
+                        <li>Contact</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Tripify-AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS - Local -->
+    <script src="assets/js/leaflet.js"></script>
+
+    <!-- Main + Map JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/image-classifier.js"></script>
+    <script src="assets/js/map.js"></script>
+</body>
+</html>

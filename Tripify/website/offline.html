@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tripify-AI • Offline</title>
+  <meta name="theme-color" content="#FF6B35">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    body { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+    .offline-card { max-width: 640px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="offline-card card">
+    <h1 style="font-family:'Poppins',sans-serif; margin-bottom:10px;">You are offline</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 16px;">Tripify-AI is installed and can work without internet for cached features such as previously viewed pages and map tiles. Some features like search and routing may require connectivity.</p>
+    <div style="margin-top: 10px;">
+      <a class="btn" href="/index.html"><span class="material-icons">home</span> Go to Home</a>
+      <a class="btn btn-secondary" href="/map.html" style="margin-left:8px;"><span class="material-icons">map</span> Open Maps</a>
+    </div>
+  </main>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

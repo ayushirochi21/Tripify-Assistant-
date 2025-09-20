@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Tripify-AI</title>
+    <link href="assets/fonts/material-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/fonts/inter.css">
+    <link rel="stylesheet" href="assets/fonts/poppins.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="material-icons">explore</span>
+                Tripify-AI
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="trip-planner.html" class="nav-link">Trip Planner</a></li>
+                <li><a href="voice-assistant.html" class="nav-link">Voice Assistant</a></li>
+                <li><a href="destination-search.html" class="nav-link">Search</a></li>
+                <li><a href="map.html" class="nav-link">Maps</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+                <li id="authNav"></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="material-icons">menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">Welcome Back</h1>
+                <p class="page-subtitle">Log in to access your personalized Tripify-AI experience</p>
+            </div>
+        </section>
+
+        <section class="container" style="max-width: 520px;">
+            <div class="card">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input id="email" name="email" type="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input id="password" name="password" type="password" class="form-input" placeholder="Enter your password" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; justify-content: center;">
+                        <span class="material-icons">login</span>
+                        Login
+                    </button>
+                </form>
+                <p style="margin-top: 16px; text-align: center; color: var(--text-secondary);">
+                    New here? <a href="signup.html" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Create an account</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 Tripify-AI</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/auth.js"></script>
+</body>
+<html>
+
+
